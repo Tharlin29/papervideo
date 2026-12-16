@@ -452,7 +452,6 @@ function drawSlice(sx, sy, sw, sh, dx, dy, dw, dh) {
   if (sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0) return;
   ctx.drawImage(cleanCanvas, sx, sy, sw, sh, dx, dy, dw, dh);
 }
-
 function renderFrame(elapsedSec) {
   const totalDur = parseFloat(durationSel.value);
   const p = Math.min(1, elapsedSec / totalDur);
@@ -476,22 +475,22 @@ function renderFrame(elapsedSec) {
   const baseX = (W - targetW) / 2;
   const baseY = (H / 2) - (targetH * bodyCenterRatioY) + 40;
 
-  // Animation Phases (normalized 0 -> 1)
+  // Animation Phases
   let cutProg = Math.min(1, p / 0.34);
   let tabFold = p < 0.34 ? 0 : easeInOutCubic(Math.min(1, (p - 0.34) / 0.16));
   let botFold = p < 0.50 ? 0 : easeInOutCubic(Math.min(1, (p - 0.50) / 0.16));
-  let coinProg = p < 0.66 ? 0 : easeInOutCubic(Math.min(1, (p - 0.66) / 0.12));
-  let topFold = p < 0.78 ? 0 : easeInOutCubic(Math.min(1, (p - 0.78) / 0.12));
+  let topFold = p < 0.66 ? 0 : easeInOutCubic(Math.min(1, (p - 0.66) / 0.14));
+  let coinProg = p < 0.80 ? 0 : easeInOutCubic(Math.min(1, (p - 0.80) / 0.12));
   let heroScale = p < 0.90 ? 1 : 1 + easeInOutCubic((p - 0.90) / 0.10) * 0.08;
 
   // Update Status Bar UI
   timeLabel.textContent = elapsedSec.toFixed(1) + 's / ' + totalDur + 's';
   progressBar.style.width = (p * 100) + '%';
   if (p < 0.34) stepLabel.textContent = '✂️ အဆင့် (၁): ကတ်ကြေးဖြင့် ဘေးသားများညှပ်နေသည်...';
-  else if (p < 0.50) stepLabel.textContent = '📐 အဆင့် (၂): ဘယ်/ညာ ကော်ကပ်သားများ ခေါက်နေသည်...';
-  else if (p < 0.66) stepLabel.textContent = '🧧 အဆင့် (၃): စာအိတ်အောက်ခြေ ခေါက်ပိတ်နေသည်...';
-  else if (p < 0.78) stepLabel.textContent = '🪙 အဆင့် (၄): မင်္ဂလာရွှေဒင်္ဂါး ထည့်သွင်းနေသည်...';
-  else stepLabel.textContent = '✨ အဆင့် (၅): အပေါ်အဖုံးပိတ်ပြီး စာအိတ်ပြီးစီးပါပြီ!';
+  else if (p < 0.50) stepLabel.textContent = '📐 အဆင့် (၂): ဘယ်/ညာ ကော်ကပ်သားများ အနောက်သို့ခေါက်နေသည်...';
+  else if (p < 0.66) stepLabel.textContent = '🧧 အဆင့် (၃): စာအိတ်အောက်ခြေ အနောက်သို့ခေါက်ပိတ်နေသည်...';
+  else if (p < 0.80) stepLabel.textContent = '✉️ အဆင့် (၄): အပေါ်အဖုံး အနောက်သို့ခေါက်ချနေသည်...';
+  else stepLabel.textContent = '🪙 အဆင့် (၅): မင်္ဂလာရွှေဒင်္ဂါးထည့်ပြီး ဆိတ်ရုပ်စာအိတ် ပြီးစီးပါပြီ!';
 
   ctx.save();
   ctx.translate(W / 2, H / 2);
@@ -524,48 +523,48 @@ function renderFrame(elapsedSec) {
   const cx = baseX + dLeftW;
   const cy = baseY + dTopH;
 
-  // Drop shadow under paper
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.5)';
-  ctx.shadowBlur = 35;
-  ctx.shadowOffsetY = 22;
+  // === စာအိတ်အနောက်ဘက်သို့ ခေါက်ဝင်သွားမည့် အပိုင်းများကို အရင်ဆွဲပါမည် (ဆိတ်ရုပ်အနောက် ရောက်သွားစေရန်) ===
 
-  // 1. Center Front Body (Always stationary anchor)
-  drawSlice(sx0 + sLeftW, sy0 + sTopH, sCenterW, sMidH, cx, cy, dCenterW, dMidH);
-  ctx.restore();
-  // 2. Left Glue Tab (Folds inward around cx)
+  // 1. Left Glue Tab (Folds BEHIND center body)
   ctx.save();
   ctx.translate(cx, cy);
   const leftScaleX = Math.cos(tabFold * Math.PI);
   ctx.scale(leftScaleX, 1);
-  if (tabFold > 0.5) ctx.filter = 'brightness(0.88)';
+  if (tabFold > 0.5) ctx.filter = 'brightness(0.85)';
   drawSlice(sx0, sy0 + sTopH, sLeftW, sMidH, -dLeftW, 0, dLeftW, dMidH);
   ctx.restore();
 
-  // 3. Right Glue Tab (Folds inward around cx + dCenterW)
+  // 2. Right Glue Tab (Folds BEHIND center body)
   ctx.save();
   ctx.translate(cx + dCenterW, cy);
   const rightScaleX = Math.cos(tabFold * Math.PI);
   ctx.scale(rightScaleX, 1);
-  if (tabFold > 0.5) ctx.filter = 'brightness(0.88)';
+  if (tabFold > 0.5) ctx.filter = 'brightness(0.85)';
   drawSlice(sx0 + sLeftW + sCenterW, sy0 + sTopH, sRightW, sMidH, 0, 0, dRightW, dMidH);
   ctx.restore();
 
-  // 4. Bottom Flap (Folds upward around cy + dMidH)
+  // 3. Bottom Flap (Folds BEHIND center body)
   ctx.save();
   ctx.translate(cx, cy + dMidH);
   const botScaleY = Math.cos(botFold * Math.PI);
   ctx.scale(1, botScaleY);
-  if (botFold > 0.5) ctx.filter = 'brightness(0.95)';
+  if (botFold > 0.5) ctx.filter = 'brightness(0.9)';
   drawSlice(sx0 + sLeftW, sy0 + sTopH + sMidH, sCenterW, sBotH, 0, 0, dCenterW, dBotH);
   ctx.restore();
 
-  // 5. Lucky Gold Coin sliding into top pocket
-  if (coinProg > 0 && topFold < 0.6) {
+  // 4. Top Arch Flap (Folds BEHIND center body so Goat stays in front!)
+  ctx.save();
+  ctx.translate(cx, cy);
+  const topScaleY = Math.cos(topFold * Math.PI);
+  ctx.scale(1, topScaleY);
+  if (topFold > 0.5) ctx.filter = 'brightness(0.92)';
+  drawSlice(sx0 + sLeftW, sy0, sCenterW, sTopH, 0, -dTopH, dCenterW, dTopH);
+  ctx.restore();
+
+  // 5. Lucky Gold Coin sliding into pocket from the top behind the Goat front panel
+  if (coinProg > 0) {
     ctx.save();
-    const coinY = cy - 120 + coinProg * 210;
-    const coinAlpha = topFold > 0.3 ? 1 - ((topFold - 0.3) / 0.3) : 1;
-    ctx.globalAlpha = Math.max(0, coinAlpha);
+    const coinY = cy - 110 + coinProg * 240;
     ctx.translate(cx + dCenterW / 2, coinY);
     
     const cg = ctx.createRadialGradient(-15, -15, 5, 0, 0, 68);
@@ -582,16 +581,14 @@ function renderFrame(elapsedSec) {
     ctx.restore();
   }
 
-  // 6. Top Arch Flap (Folds downward around cy)
+  // 6. Center Front Body with Cute Goat (Drawn ON TOP so it is always visible!)
   ctx.save();
-  ctx.translate(cx, cy);
-  const topScaleY = Math.cos(topFold * Math.PI);
-  ctx.scale(1, topScaleY);
-  if (topFold > 0.5) ctx.filter = 'brightness(0.96)';
-  drawSlice(sx0 + sLeftW, sy0, sCenterW, sTopH, 0, -dTopH, dCenterW, dTopH);
+  ctx.shadowColor = 'rgba(0,0,0,0.45)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetY = 18;
+  drawSlice(sx0 + sLeftW, sy0 + sTopH, sCenterW, sMidH, cx, cy, dCenterW, dMidH);
   ctx.restore();
-
-  // 7. Animated Cutting Line & Scissors
+    // 7. Animated Cutting Line & Scissors (0% - 34%)
   if (cutProg < 1) {
     const pad = 16;
     const pathPts = [
@@ -642,7 +639,7 @@ function renderFrame(elapsedSec) {
     drawScissors(sxPos, syPos, sAng, elapsedSec * 4.5);
   }
 
-  // 8. Final Gold Sparkles on completed envelope
+  // 8. Final Gold Sparkles on completed Goat envelope
   if (p > 0.88) {
     const spAlpha = Math.sin(((p - 0.88) / 0.12) * Math.PI);
     ctx.save();
