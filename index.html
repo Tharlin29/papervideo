@@ -204,18 +204,25 @@
   </div>
 </div>
 <script>
+')
+  chars.forEach((ch, idx) => {
+    const cw = widths[idx];
+    
+drawBackground('wood');
+
+  <script>
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
 
 const defaultNames = [
-  "Lucky Gold Ingot Baby Fire Goat",
-  "Festive Red Lantern Baby Goat",
-  "Lion Dance Costume Baby Sheep",
-  "Cherry Blossom Fire Goat",
-  "Lucky Tangerines & Coins Goat"
+  "Dragon Puppet & Parade Goat",
+  "Sweet Tanghulu & Blossom Goat",
+  "Prosperity Money Tree Goat",
+  "Steaming Tangyuan Reunion Goat",
+  "Lucky Gold Ingot Fire Goat"
 ];
 
-let envelopeItems = []; // { name, cleanCanvas, cropBounds, thumbUrl }
+let envelopeItems = [];
 let animId = null;
 let startTime = 0;
 let isRecording = false;
@@ -239,7 +246,6 @@ const stepLabel = document.getElementById('stepLabel');
 const timeLabel = document.getElementById('timeLabel');
 const progressBar = document.getElementById('progressBar');
 
-// Render initial 5 empty slots
 function renderSlotUI() {
   slotList.innerHTML = '';
   for (let i = 0; i < 5; i++) {
@@ -271,7 +277,6 @@ renderSlotUI();
   });
 });
 
-// English Voice Narrator (Web Speech API)
 function speakEnglish(text) {
   if (!('speechSynthesis' in window)) return;
   try {
@@ -290,17 +295,16 @@ if ('speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 }
 
-// Process uploaded images (up to 5)
 multiFiles.addEventListener('change', async e => {
   const files = Array.from(e.target.files).slice(0, 5);
   if (!files.length) return;
 
-  stepLabel.textContent = '⏳ ပုံများကို Background ဖျောက်ပြီး ပြင်ဆင်နေသည်...';
+  if (animId) cancelAnimationFrame(animId);
+  stepLabel.textContent = '⏳ Processing images...';
   const loaded = [];
 
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
-    // Infer clean English title from filename if descriptive, else use default
     let cleanTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
     if (/^(img|image|screenshot|watermarked|\d+)/i.test(cleanTitle) || cleanTitle.length < 4) {
       cleanTitle = defaultNames[i] || `Lucky Fire Goat Design ${i + 1}`;
@@ -328,7 +332,7 @@ function processSingleImage(file) {
     reader.onload = ev => {
       const img = new Image();
       img.onload = () => {
-        const maxDim = 1000;
+        const maxDim = 960;
         const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
         const w = Math.round(img.width * scale);
         const h = Math.round(img.height * scale);
@@ -386,6 +390,7 @@ function processSingleImage(file) {
     reader.readAsDataURL(file);
   });
 }
+
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
@@ -414,10 +419,8 @@ function drawBackground(theme) {
   ctx.lineWidth = 4;
   ctx.strokeRect(42, 42, W - 84, H - 84);
   ctx.restore();
-}
-
-// Draw 3D Clay Matte Vinyl Full-Color Letters
-function draw3DClayText(text, x, y, fontSize, palette) {
+  }
+  function draw3DClayText(text, x, y, fontSize, palette) {
   ctx.save();
   ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
   ctx.textAlign = 'center';
@@ -433,23 +436,19 @@ function draw3DClayText(text, x, y, fontSize, palette) {
     const cx = curX + cw / 2;
     const color = palette[idx % palette.length];
 
-    // 1. Deep 3D clay extrusion shadow layers
     for (let d = 12; d >= 1; d--) {
       ctx.fillStyle = color.shadow;
       ctx.fillText(ch, cx + d * 0.5, y + d * 0.9);
     }
 
-    // 2. Soft white clay border rim
     ctx.lineWidth = Math.max(6, fontSize * 0.11);
     ctx.strokeStyle = '#ffffff';
     ctx.lineJoin = 'round';
     ctx.strokeText(ch, cx, y);
 
-    // 3. Matte vinyl main body
     ctx.fillStyle = color.fill;
     ctx.fillText(ch, cx, y);
 
-    // 4. Glossy clay highlight top
     ctx.fillStyle = 'rgba(255,255,255,0.38)';
     ctx.fillText(ch, cx - 1, y - 3);
 
@@ -459,11 +458,10 @@ function draw3DClayText(text, x, y, fontSize, palette) {
   ctx.restore();
 }
 
-// Wrap text into lines for Title Banner
 function drawWrappedTitle(text, centerX, startY, maxWidth, lineHeight) {
   const words = text.split(' ');
   let line = '', lines = [];
-  ctx.font = '900 48px system-ui, sans-serif';
+  ctx.font = '900 46px system-ui, sans-serif';
   for (let w of words) {
     const test = line ? line + ' ' + w : w;
     if (ctx.measureText(test).width > maxWidth && line) {
@@ -476,14 +474,13 @@ function drawWrappedTitle(text, centerX, startY, maxWidth, lineHeight) {
   if (line) lines.push(line);
 
   lines.forEach((ln, i) => {
-    // Gold/Red bold pill badge behind text
     const tw = ctx.measureText(ln).width;
     ctx.save();
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
     ctx.strokeStyle = '#fbbf24';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(centerX - tw/2 - 28, startY + i * lineHeight - 34, tw + 56, 64, 32);
+    ctx.roundRect(centerX - tw/2 - 28, startY + i * lineHeight - 32, tw + 56, 62, 31);
     ctx.fill();
     ctx.stroke();
 
@@ -530,9 +527,10 @@ function drawScissors(x, y, angleRad, snipPhase) {
   ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
+
 function renderEnvelopeStage(item, localP, elapsedSec) {
   const W = canvas.width, H = canvas.height;
-  const targetH = 1220;
+  const targetH = 1200;
   const scale = targetH / item.cropBounds.h;
   const targetW = item.cropBounds.w * scale;
 
@@ -543,14 +541,7 @@ function renderEnvelopeStage(item, localP, elapsedSec) {
 
   const bodyCenterRatioY = (rTop + rBot) / 2;
   const baseX = (W - targetW) / 2;
-  const baseY = (H / 2) - (targetH * bodyCenterRatioY) + 80;
-
-  // Timeline inside each envelope:
-  // 0.00 - 0.16 : Title Intro & English Voice reads envelope name
-  // 0.16 - 0.56 : Slow, accurate contour cutting with scissors
-  // 0.56 - 0.70 : Left & Right tabs fold behind
-  // 0.70 - 0.82 : Bottom & Top flaps fold behind
-  // 0.82 - 1.00 : Gold coin drops in + finished showcase
+  const baseY = (H / 2) - (targetH * bodyCenterRatioY) + 95;
 
   let cutProg = localP < 0.16 ? 0 : Math.min(1, (localP - 0.16) / 0.40);
   let tabFold = localP < 0.56 ? 0 : easeInOutCubic(Math.min(1, (localP - 0.56) / 0.12));
@@ -582,31 +573,26 @@ function renderEnvelopeStage(item, localP, elapsedSec) {
     }
   }
 
-  // Left Tab
   ctx.save(); ctx.translate(cx, cy); ctx.scale(Math.cos(tabFold * Math.PI), 1);
   if (tabFold > 0.5) ctx.filter = 'brightness(0.85)';
   slice(sx0, sy0 + sTopH, sLeftW, sMidH, -dLeftW, 0, dLeftW, dMidH);
   ctx.restore();
 
-  // Right Tab
   ctx.save(); ctx.translate(cx + dCenterW, cy); ctx.scale(Math.cos(tabFold * Math.PI), 1);
   if (tabFold > 0.5) ctx.filter = 'brightness(0.85)';
   slice(sx0 + sLeftW + sCenterW, sy0 + sTopH, sRightW, sMidH, 0, 0, dRightW, dMidH);
   ctx.restore();
 
-  // Bottom Flap
   ctx.save(); ctx.translate(cx, cy + dMidH); ctx.scale(1, Math.cos(botFold * Math.PI));
   if (botFold > 0.5) ctx.filter = 'brightness(0.9)';
   slice(sx0 + sLeftW, sy0 + sTopH + sMidH, sCenterW, sBotH, 0, 0, dCenterW, dBotH);
   ctx.restore();
 
-  // Top Flap
   ctx.save(); ctx.translate(cx, cy); ctx.scale(1, Math.cos(topFold * Math.PI));
   if (topFold > 0.5) ctx.filter = 'brightness(0.92)';
   slice(sx0 + sLeftW, sy0, sCenterW, sTopH, 0, -dTopH, dCenterW, dTopH);
   ctx.restore();
 
-  // Gold Coin
   if (coinProg > 0) {
     ctx.save();
     ctx.translate(cx + dCenterW / 2, cy - 100 + coinProg * 220);
@@ -618,13 +604,11 @@ function renderEnvelopeStage(item, localP, elapsedSec) {
     ctx.restore();
   }
 
-  // Front Goat Body
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 16;
   slice(sx0 + sLeftW, sy0 + sTopH, sCenterW, sMidH, cx, cy, dCenterW, dMidH);
   ctx.restore();
 
-  // Precision Contour Cutting
   if (localP >= 0.16 && cutProg < 1) {
     const tabAngleOffset = 36;
     const archCenterX = cx + dCenterW / 2;
@@ -675,15 +659,21 @@ function renderEnvelopeStage(item, localP, elapsedSec) {
   }
   ctx.restore();
 
-  // Envelope English Name Caption Banner at Top
-  drawWrappedTitle(item.name, W / 2, 145, W - 140, 74);
+  // Top Sneak Peek Badge (English Only)
+  ctx.save();
+  ctx.fillStyle = 'rgba(254, 240, 138, 0.95)';
+  ctx.font = '800 26px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('✨ SNEAK PEEK • MORE DESIGNS IN FULL PACK ✨', W / 2, 74);
+  ctx.restore();
+
+  // Envelope English Name Caption Banner
+  drawWrappedTitle(item.name, W / 2, 152, W - 140, 72);
 }
 
-// Final Outro Screen: Full-Color 3D Clay "GBTK STUDIO" Promo
 function renderOutroScene(outroP) {
   const W = canvas.width, H = canvas.height;
 
-  // Festive radial crimson & gold studio backdrop
   const grad = ctx.createRadialGradient(W/2, H/2, 80, W/2, H/2, H * 0.75);
   grad.addColorStop(0, '#dc2626');
   grad.addColorStop(0.6, '#7f1d1d');
@@ -691,12 +681,10 @@ function renderOutroScene(outroP) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // Decorative gold border
   ctx.strokeStyle = '#fbbf24';
   ctx.lineWidth = 6;
   ctx.strokeRect(48, 48, W - 96, H - 96);
 
-  // Miniature fan showcase of all uploaded envelopes at top
   const count = envelopeItems.length;
   const fanCenterY = 620;
   envelopeItems.forEach((it, idx) => {
@@ -719,14 +707,13 @@ function renderOutroScene(outroP) {
     ctx.restore();
   });
 
-  // Full-Color 3D Clay Matte Vinyl Palette
   const clayPalette = [
-    { fill: '#ef4444', shadow: '#7f1d1d' }, // Cherry Red
-    { fill: '#f59e0b', shadow: '#78350f' }, // Warm Gold
-    { fill: '#10b981', shadow: '#064e3b' }, // Jade Green
-    { fill: '#3b82f6', shadow: '#1e3a8a' }, // Sky Blue
-    { fill: '#ec4899', shadow: '#831843' }, // Blossom Pink
-    { fill: '#8b5cf6', shadow: '#4c1d95' }  // Royal Violet
+    { fill: '#ef4444', shadow: '#7f1d1d' },
+    { fill: '#f59e0b', shadow: '#78350f' },
+    { fill: '#10b981', shadow: '#064e3b' },
+    { fill: '#3b82f6', shadow: '#1e3a8a' },
+    { fill: '#ec4899', shadow: '#831843' },
+    { fill: '#8b5cf6', shadow: '#4c1d95' }
   ];
 
   const bounce = Math.min(1, outroP * 2.5);
@@ -738,14 +725,12 @@ function renderOutroScene(outroP) {
   draw3DClayText('GBTK STUDIO', 0, 0, 108, clayPalette);
   ctx.restore();
 
-  // Subtitle & Purchase Callout
   ctx.save();
   ctx.fillStyle = '#fef08a';
   ctx.font = '800 44px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(outroSub.value || 'Available Now at GBTK STUDIO', W / 2, 1230);
 
-  // Pill CTA Button
   ctx.fillStyle = '#f59e0b';
   ctx.beginPath();
   ctx.roundRect(W / 2 - 340, 1310, 680, 96, 48);
@@ -756,11 +741,13 @@ function renderOutroScene(outroP) {
 
   ctx.fillStyle = '#450a0a';
   ctx.font = '900 40px system-ui, sans-serif';
-  ctx.fillText('🛒 Shop Printable DIY Set Now!', W / 2, 1368);
+  ctx.fillText('🛒 Shop Full Printable Collection!', W / 2, 1368);
 
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
-  ctx.font = '700 32px system-ui, sans-serif';
+  // English-only Variety & Unlimited Prints Banner
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  ctx.font = '700 30px system-ui, sans-serif';
   ctx.fillText('Many More Creative Designs Inside • Print Unlimited Times! 🧧✨', W / 2, 1480);
+  ctx.restore();
 }
 
 function renderMasterTimeline(elapsedSec) {
@@ -770,7 +757,7 @@ function renderMasterTimeline(elapsedSec) {
   const totalDur = count * itemDur + outroDur;
   const p = Math.min(1, elapsedSec / totalDur);
 
-  timeLabel.textContent = elapsedSec.toFixed(1) + 's / ' + totalDur.toFixed(1) + 's';
+  timeLabel.textContent = Math.max(0, elapsedSec).toFixed(1) + 's / ' + totalDur.toFixed(1) + 's';
   progressBar.style.width = (p * 100) + '%';
 
   if (elapsedSec < count * itemDur) {
@@ -778,7 +765,6 @@ function renderMasterTimeline(elapsedSec) {
     const localP = (elapsedSec - idx * itemDur) / itemDur;
     const item = envelopeItems[idx];
 
-    // Speak English name once at start of each envelope
     if (idx !== lastSpokenIndex) {
       lastSpokenIndex = idx;
       speakEnglish(item.name);
@@ -788,7 +774,6 @@ function renderMasterTimeline(elapsedSec) {
     drawBackground(bgTheme.value);
     renderEnvelopeStage(item, localP, elapsedSec);
 
-    // Bottom progress indicator dots
     const W = canvas.width, H = canvas.height;
     for (let d = 0; d < count; d++) {
       ctx.fillStyle = d === idx ? '#fbbf24' : 'rgba(255,255,255,0.3)';
@@ -799,10 +784,10 @@ function renderMasterTimeline(elapsedSec) {
   } else {
     if (!outroSpoken) {
       outroSpoken = true;
-      speakEnglish('Get the complete printable set now at G B T K Studio!');
+      speakEnglish('These are just 5 sneak peeks! Get the full printable collection with many more creative designs now at G B T K Studio!');
     }
     const outroP = Math.min(1, (elapsedSec - count * itemDur) / outroDur);
-    stepLabel.textContent = '✨ GBTK STUDIO 3D Clay Outro ပြသနေသည်...';
+    stepLabel.textContent = '✨ GBTK STUDIO Outro';
     renderOutroScene(outroP);
   }
 }
@@ -817,7 +802,7 @@ function restartAnimation() {
   const totalDur = envelopeItems.length * parseFloat(perItemSec.value) + 4.5;
 
   function loop(now) {
-    const elapsed = (now - startTime) / 1000;
+    const elapsed = Math.max(0, (now - startTime) / 1000);
     renderMasterTimeline(elapsed);
     if (elapsed < totalDur) {
       animId = requestAnimationFrame(loop);
@@ -842,7 +827,7 @@ btnExport.addEventListener('click', () => {
   try {
     mediaRecorder = supportedType ? new MediaRecorder(stream, { mimeType: supportedType, videoBitsPerSecond: 6000000 }) : new MediaRecorder(stream);
   } catch (err) {
-    alert('Chrome Browser ဖြင့် ဖွင့်သုံးပေးပါ။');
+    alert('Please open in Google Chrome to export video.');
     return;
   }
 
@@ -850,7 +835,7 @@ btnExport.addEventListener('click', () => {
   isRecording = true;
   btnExport.disabled = true;
   btnReplay.disabled = true;
-  btnExport.textContent = '⏳ 5-Pack Video ထုတ်နေပါသည်...';
+  btnExport.textContent = '⏳ Rendering HD Video...';
 
   mediaRecorder.ondataavailable = e => {
     if (e.data && e.data.size > 0) recordedChunks.push(e.data);
@@ -862,7 +847,7 @@ btnExport.addEventListener('click', () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `GBTK-STUDIO-5Pack-Hongbao.${isMp4 ? 'mp4' : 'webm'}`;
+    a.download = `GBTK-STUDIO-Hongbao-Collection.${isMp4 ? 'mp4' : 'webm'}`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -872,7 +857,7 @@ btnExport.addEventListener('click', () => {
     btnExport.disabled = false;
     btnReplay.disabled = false;
     btnExport.textContent = '🎬 5-Pack HD Video ထုတ်မည် (Download)';
-    stepLabel.textContent = '✅ 5-Pack Video Download ပြီးစီးပါပြီ!';
+    stepLabel.textContent = '✅ Video Downloaded!';
   };
 
   mediaRecorder.start();
@@ -889,3 +874,4 @@ drawBackground('wood');
 </script>
 </body>
 </html>
+  
