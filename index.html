@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="my">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -129,41 +129,41 @@
 
 <div class="workspace">
   <div class="card">
-    <h2>1. စာအိတ်ပုံ (၅) ပုံ ရွေးတင်ပါ</h2>
+    <h2>1. Upload 5 Envelope Templates</h2>
     <div class="upload-btn" onclick="document.getElementById('multiFiles').click()">
-      <p>📁 စာအိတ်ပုံ (၅) ပုံ တစ်ပြိုင်နက် ရွေးတင်ရန် နှိပ်ပါ</p>
-      <small>ပုံတစ်ပုံချင်းစီ၏ English နာမည်ကို အောက်တွင် ပြင်ရေးနိုင်သည်</small>
+      <p>📁 Select Up to 5 Red Envelope Images</p>
+      <small>Edit each English title below before exporting</small>
       <input type="file" id="multiFiles" accept="image/*" multiple hidden>
     </div>
 
     <div class="slot-list" id="slotList"></div>
 
-    <h2>2. ခေါက်ကြောင်းနှင့် နောက်ခံ ချိန်ညှိရန်</h2>
+    <h2>2. Fold Lines & Theme Settings</h2>
     <div class="grid-2">
       <div class="control-group">
-        <label><span>အပေါ်အဖုံး (Top)</span><span id="topVal">22%</span></label>
+        <label><span>Top Flap</span><span id="topVal">22%</span></label>
         <input type="range" id="topSplit" min="14" max="30" value="22">
       </div>
       <div class="control-group">
-        <label><span>အောက်ခေါက် (Bot)</span><span id="botVal">68%</span></label>
+        <label><span>Bottom Flap</span><span id="botVal">68%</span></label>
         <input type="range" id="botSplit" min="60" max="78" value="68">
       </div>
     </div>
 
     <div class="grid-2">
       <div class="control-group">
-        <label><span>ဘယ်အတောင် (Left)</span><span id="leftVal">23%</span></label>
+        <label><span>Left Tab</span><span id="leftVal">23%</span></label>
         <input type="range" id="leftSplit" min="15" max="32" value="23">
       </div>
       <div class="control-group">
-        <label><span>ညာအတောင် (Right)</span><span id="rightVal">77%</span></label>
+        <label><span>Right Tab</span><span id="rightVal">77%</span></label>
         <input type="range" id="rightSplit" min="68" max="85" value="77">
       </div>
     </div>
 
     <div class="grid-2">
       <div>
-        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">နောက်ခံစားပွဲ (Theme)</label>
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">Table Theme</label>
         <select id="bgTheme">
           <option value="wood">Warm Wood Desk</option>
           <option value="cream">Festive Cream & Gold</option>
@@ -172,7 +172,7 @@
         </select>
       </div>
       <div>
-        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">တစ်ပုံကြာချိန် (Per Card)</label>
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">Duration / Card</label>
         <select id="perItemSec">
           <option value="6">6 Secs / Envelope</option>
           <option value="7.5" selected>7.5 Secs / Envelope</option>
@@ -182,12 +182,12 @@
     </div>
 
     <div class="control-group">
-      <label><span>နောက်ဆုံးအပိတ် စာတန်း (Outro CTA)</span></label>
+      <label><span>Outro Subtitle</span></label>
       <input type="text" class="box-input" id="outroSub" value="Available Now at GBTK STUDIO">
     </div>
 
-    <button class="btn btn-play" id="btnReplay" disabled>🔊 အသံနှင့်တကွ ပြန်ကြည့်မည် (Preview)</button>
-    <button class="btn btn-record" id="btnExport" disabled>🎬 5-Pack HD Video ထုတ်မည် (Download)</button>
+    <button class="btn btn-play" id="btnReplay" disabled>🔊 Replay Preview with Voice</button>
+    <button class="btn btn-record" id="btnExport" disabled>🎬 Export 9:16 HD Video</button>
   </div>
 
   <div class="card preview-wrap">
@@ -195,7 +195,7 @@
       <canvas id="stage" width="1080" height="1920"></canvas>
     </div>
     <div class="status-bar">
-      <span id="stepLabel">စာအိတ် (၅) ပုံ ရွေးတင်ပေးပါ...</span>
+      <span id="stepLabel">Waiting for 5 images...</span>
       <span id="timeLabel">0.0s</span>
     </div>
     <div class="progress-track">
@@ -204,13 +204,6 @@
   </div>
 </div>
 <script>
-')
-  chars.forEach((ch, idx) => {
-    const cw = widths[idx];
-    
-drawBackground('wood');
-
-  <script>
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
 
@@ -325,7 +318,6 @@ multiFiles.addEventListener('change', async e => {
   btnExport.disabled = false;
   restartAnimation();
 });
-
 function processSingleImage(file) {
   return new Promise(resolve => {
     const reader = new FileReader();
@@ -419,8 +411,9 @@ function drawBackground(theme) {
   ctx.lineWidth = 4;
   ctx.strokeRect(42, 42, W - 84, H - 84);
   ctx.restore();
-  }
-  function draw3DClayText(text, x, y, fontSize, palette) {
+}
+
+function draw3DClayText(text, x, y, fontSize, palette) {
   ctx.save();
   ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
   ctx.textAlign = 'center';
@@ -457,7 +450,6 @@ function drawBackground(theme) {
 
   ctx.restore();
 }
-
 function drawWrappedTitle(text, centerX, startY, maxWidth, lineHeight) {
   const words = text.split(' ');
   let line = '', lines = [];
@@ -608,8 +600,7 @@ function renderEnvelopeStage(item, localP, elapsedSec) {
   ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 16;
   slice(sx0 + sLeftW, sy0 + sTopH, sCenterW, sMidH, cx, cy, dCenterW, dMidH);
   ctx.restore();
-
-  if (localP >= 0.16 && cutProg < 1) {
+    if (localP >= 0.16 && cutProg < 1) {
     const tabAngleOffset = 36;
     const archCenterX = cx + dCenterW / 2;
     const pathPts = [
@@ -659,7 +650,6 @@ function renderEnvelopeStage(item, localP, elapsedSec) {
   }
   ctx.restore();
 
-  // Top Sneak Peek Badge (English Only)
   ctx.save();
   ctx.fillStyle = 'rgba(254, 240, 138, 0.95)';
   ctx.font = '800 26px system-ui, sans-serif';
@@ -667,7 +657,6 @@ function renderEnvelopeStage(item, localP, elapsedSec) {
   ctx.fillText('✨ SNEAK PEEK • MORE DESIGNS IN FULL PACK ✨', W / 2, 74);
   ctx.restore();
 
-  // Envelope English Name Caption Banner
   drawWrappedTitle(item.name, W / 2, 152, W - 140, 72);
 }
 
@@ -743,7 +732,6 @@ function renderOutroScene(outroP) {
   ctx.font = '900 40px system-ui, sans-serif';
   ctx.fillText('🛒 Shop Full Printable Collection!', W / 2, 1368);
 
-  // English-only Variety & Unlimited Prints Banner
   ctx.fillStyle = 'rgba(255,255,255,0.95)';
   ctx.font = '700 30px system-ui, sans-serif';
   ctx.fillText('Many More Creative Designs Inside • Print Unlimited Times! 🧧✨', W / 2, 1480);
@@ -856,7 +844,7 @@ btnExport.addEventListener('click', () => {
     isRecording = false;
     btnExport.disabled = false;
     btnReplay.disabled = false;
-    btnExport.textContent = '🎬 5-Pack HD Video ထုတ်မည် (Download)';
+    btnExport.textContent = '🎬 Export 9:16 HD Video';
     stepLabel.textContent = '✅ Video Downloaded!';
   };
 
@@ -874,4 +862,3 @@ drawBackground('wood');
 </script>
 </body>
 </html>
-  
