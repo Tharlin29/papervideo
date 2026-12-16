@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GBTK STUDIO - Timed English Voiceover & Video Studio</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --card: #0f172a;
+    --border: #334155;
+    --gold: #f59e0b;
+    --red: #ef4444;
+    --green: #10b981;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .brand { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .brand span { background: linear-gradient(135deg, #ef4444, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .badge { font-size: 11px; background: rgba(16, 185, 129, 0.15); color: var(--green); padding: 3px 8px; border-radius: 99px; border: 1px solid rgba(16, 185, 129, 0.35); }
+
+  .container {
+    display: grid; grid-template-columns: 1fr; gap: 16px;
+    padding: 16px; max-width: 1150px; margin: 0 auto; width: 100%;
+  }
+  @media (min-width: 880px) {
+    .container { grid-template-columns: 1fr 370px; align-items: start; }
+  }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+  .panel h2 { font-size: 13px; color: var(--gold); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .upload-area {
+    border: 2px dashed #475569; border-radius: 12px; padding: 14px;
+    text-align: center; cursor: pointer; background: rgba(15, 23, 42, 0.6);
+    margin-bottom: 14px; transition: 0.2s;
+  }
+  .upload-area:hover { border-color: var(--gold); }
+  .upload-area p { font-size: 13px; font-weight: 700; }
+  .upload-area small { font-size: 11px; color: var(--muted); }
+
+  .voice-settings {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
+  }
+  label.lbl { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  select, input[type="text"], input[type="number"] {
+    width: 100%; background: var(--card); border: 1px solid var(--border);
+    color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 12px; outline: none;
+  }
+  select:focus, input:focus { border-color: var(--gold); }
+
+  .cue-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .cue-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px; transition: 0.2s;
+  }
+  .cue-card.speaking { border-color: var(--green); box-shadow: 0 0 12px rgba(16, 185, 129, 0.35); }
+  .cue-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .time-input { width: 78px !important; text-align: center; font-weight: 800; color: var(--gold) !important; }
+  .cue-actions { margin-left: auto; display: flex; gap: 6px; }
+  .mini-btn {
+    border: none; border-radius: 6px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .btn-test { background: #334155; color: #fff; }
+  .btn-del { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+  .btn {
+    width: 100%; padding: 12px; border: none; border-radius: 10px;
+    font-weight: 700; font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px;
+  }
+  .btn-add { background: #334155; color: #fff; }
+  .btn-play { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+  .btn-stop { background: #475569; color: #fff; }
+
+  .video-box {
+    width: 100%; max-width: 330px; aspect-ratio: 9 / 16;
+    background: #000; border-radius: 16px; overflow: hidden;
+    border: 2px solid var(--border); margin: 0 auto; position: relative;
+  }
+  video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .subtitle-overlay {
+    position: absolute; bottom: 24px; left: 12px; right: 12px;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid var(--gold);
+    color: #fef08a; padding: 8px 12px; border-radius: 10px;
+    font-size: 12px; font-weight: 700; text-align: center;
+    display: none;
+  }
+  .timer-pill {
+    margin-top: 10px; text-align: center; font-size: 13px; font-weight: 800; color: var(--gold);
+    background: var(--card); padding: 8px; border-radius: 10px; border: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🎙️ <span>GBTK STUDIO</span> Timed Voiceover Studio</div>
+  <div class="badge">Female / Male TTS</div>
+</header>
+
+<div class="container">
+  <!-- Left: Voice & Timeline Cue Editor -->
+  <div class="panel">
+    <h2>1. Upload Your Video (Optional)</h2>
+    <div class="upload-area" onclick="document.getElementById('videoFile').click()">
+      <p id="vidName">🎬 Tap to Upload Video (e.g., GBTK-STUDIO-Hongbao-Collection.mp4)</p>
+      <small>Video တင်ထားပါက Video အချိန်နှင့် အသံ အလိုအလျောက် တွဲဖက်ပြသပေးပါမည်</small>
+      <input type="file" id="videoFile" accept="video/*" hidden>
+    </div>
+
+    <h2>2. Select English Voice (Female / Male)</h2>
+    <div class="voice-settings">
+      <div>
+        <label class="lbl">Voice Gender / Style</label>
+        <select id="voiceGender">
+          <option value="female" selected>👩 English Female (Sweet & Clear)</option>
+          <option value="male">👨 English Male (Deep & Warm)</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Specific System Voice</label>
+        <select id="voiceSelect">
+          <option value="auto">Auto Best English Voice</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="voice-settings">
+      <div>
+        <label class="lbl">Speaking Speed: <span id="rateVal">0.95x</span></label>
+        <input type="range" id="rateRange" min="0.7" max="1.3" step="0.05" value="0.95" style="width:100%;accent-color:var(--gold);">
+      </div>
+      <div>
+        <label class="lbl">Voice Pitch: <span id="pitchVal">1.05</span></label>
+        <input type="range" id="pitchRange" min="0.7" max="1.4" step="0.05" value="1.05" style="width:100%;accent-color:var(--gold);">
+      </div>
+    </div>
+
+    <h2>3. Custom Timed Script Cues (MM:SS)</h2>
+    <div class="cue-list" id="cueList"></div>
+
+    <button class="btn btn-add" onclick="addCue()">➕ Add New Time Cue (စာကြောင်းအသစ်ထည့်ရန်)</button>
+  </div>
+
+  <!-- Right: Synced Video & Audio Player -->
+  <div class="panel">
+    <h2>4. Live Preview & Sync</h2>
+    <div class="video-box">
+      <video id="player" playsinline controls></video>
+      <div class="subtitle-overlay" id="liveSub"></div>
+    </div>
+    <div class="timer-pill" id="clockDisplay">⏱️ 00:00.0 / 00:50.0</div>
+
+    <div style="margin-top: 12px;">
+      <button class="btn btn-play" id="btnStartSync">▶️ Play Video + Timed Voiceover</button>
+      <button class="btn btn-stop" id="btnStopSync">⏹️ Stop & Reset</button>
+    </div>
+    <p style="font-size:11px; color:var(--muted); line-height:1.5; margin-top:6px;">
+      💡 <b>Tip:</b> ဖုန်း Screen Recorder (Internal Audio ဖွင့်ပြီး) ဖြင့် <b>Play Video + Timed Voiceover</b> ကို ဖမ်းယူပါက အသံနှင့် Video တစ်သားတည်း ကြည်လင်စွာ ရရှိပါမည်။
+    </p>
+  </div>
+</div>
+<script>
+let cues = [
+  { time: "00:00", text: "Dragon Puppet and Parade Goat." },
+  { time: "00:09", text: "Sweet Tanghulu and Blossom Goat." },
+  { time: "00:18", text: "Prosperity Money Tree Goat." },
+  { time: "00:27", text: "Steaming Tangyuan Reunion Goat." },
+  { time: "00:36", text: "Lucky Gold Ingot Fire Goat." },
+  { time: "00:45", text: "These are just 5 sneak peeks! Get the full printable collection with many more creative designs now at G B T K Studio!" }
+];
+
+const cueList = document.getElementById('cueList');
+const voiceGender = document.getElementById('voiceGender');
+const voiceSelect = document.getElementById('voiceSelect');
+const rateRange = document.getElementById('rateRange');
+const pitchRange = document.getElementById('pitchRange');
+const videoFile = document.getElementById('videoFile');
+const player = document.getElementById('player');
+const liveSub = document.getElementById('liveSub');
+const clockDisplay = document.getElementById('clockDisplay');
+const btnStartSync = document.getElementById('btnStartSync');
+const btnStopSync = document.getElementById('btnStopSync');
+
+let allVoices = [];
+let triggeredSet = new Set();
+let timerInterval = null;
+let fallbackStart = 0;
+let isPlaying = false;
+
+// Load available browser English voices
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  allVoices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes('en'));
+  voiceSelect.innerHTML = '<option value="auto">Auto Best English Voice</option>';
+  allVoices.forEach((v, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = `${v.name} (${v.lang})`;
+    voiceSelect.appendChild(opt);
+  });
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+// Auto adjust pitch when switching Female / Male
+voiceGender.addEventListener('change', () => {
+  if (voiceGender.value === 'female') {
+    pitchRange.value = 1.12;
+  } else {
+    pitchRange.value = 0.85;
+  }
+  document.getElementById('pitchVal').textContent = pitchRange.value;
+});
+
+rateRange.addEventListener('input', () => {
+  document.getElementById('rateVal').textContent = rateRange.value + 'x';
+});
+pitchRange.addEventListener('input', () => {
+  document.getElementById('pitchVal').textContent = pitchRange.value;
+});
+
+function pickVoice() {
+  if (voiceSelect.value !== 'auto' && allVoices[voiceSelect.value]) {
+    return allVoices[voiceSelect.value];
+  }
+  const isFemale = voiceGender.value === 'female';
+  const femaleKeywords = ['female', 'samantha', 'victoria', 'zira', 'aria', 'jenny', 'google us english'];
+  const maleKeywords = ['male', 'david', 'alex', 'daniel', 'mark', 'guy', 'google uk english male'];
+  const keys = isFemale ? femaleKeywords : maleKeywords;
+
+  return allVoices.find(v => keys.some(k => v.name.toLowerCase().includes(k))) || allVoices[0] || null;
+}
+
+function speakText(text, cardIdx = -1) {
+  if (!('speechSynthesis' in window)) {
+    alert('Text-to-Speech is not supported in this browser. Please open in Google Chrome.');
+    return;
+  }
+  window.speechSynthesis.cancel();
+
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = parseFloat(rateRange.value);
+  utter.pitch = parseFloat(pitchRange.value);
+
+  const chosen = pickVoice();
+  if (chosen) utter.voice = chosen;
+
+  // Highlight active card & subtitle
+  document.querySelectorAll('.cue-card').forEach(c => c.classList.remove('speaking'));
+  if (cardIdx >= 0) {
+    const el = document.getElementById(`cue-card-${cardIdx}`);
+    if (el) el.classList.add('speaking');
+  }
+  liveSub.textContent = text;
+  liveSub.style.display = 'block';
+
+  utter.onend = () => {
+    if (cardIdx >= 0) {
+      const el = document.getElementById(`cue-card-${cardIdx}`);
+      if (el) el.classList.remove('speaking');
+    }
+  };
+
+  window.speechSynthesis.speak(utter);
+}
+function parseTimeToSeconds(str) {
+  const clean = str.trim();
+  if (clean.includes(':')) {
+    const parts = clean.split(':').map(Number);
+    return (parts[0] || 0) * 60 + (parts[1] || 0);
+  }
+  return parseFloat(clean) || 0;
+}
+
+function formatSeconds(sec) {
+  const m = Math.floor(sec / 60);
+  const s = (sec % 60).toFixed(1).padStart(4, '0');
+  return `${String(m).padStart(2, '0')}:${s}`;
+}
+
+function renderCues() {
+  cueList.innerHTML = '';
+  cues.forEach((cue, idx) => {
+    const card = document.createElement('div');
+    card.className = 'cue-card';
+    card.id = `cue-card-${idx}`;
+    card.innerHTML = `
+      <div class="cue-top">
+        <span style="font-size:12px; color:var(--muted); font-weight:700;">⏱️ Time:</span>
+        <input type="text" class="time-input" value="${cue.time}" placeholder="00:00" onchange="updateCueTime(${idx}, this.value)">
+        <div class="cue-actions">
+          <button class="mini-btn btn-test" onclick="speakText(cues[${idx}].text, ${idx})">🔊 Test</button>
+          <button class="mini-btn btn-del" onclick="deleteCue(${idx})">✕</button>
+        </div>
+      </div>
+      <input type="text" value="${cue.text.replace(/"/g, '&quot;')}" placeholder="Enter English voiceover script..." oninput="updateCueText(${idx}, this.value)">
+    `;
+    cueList.appendChild(card);
+  });
+}
+
+function updateCueTime(idx, val) {
+  cues[idx].time = val;
+  cues.sort((a, b) => parseTimeToSeconds(a.time) - parseTimeToSeconds(b.time));
+  renderCues();
+}
+
+function updateCueText(idx, val) {
+  cues[idx].text = val;
+}
+
+function addCue() {
+  const lastSec = cues.length ? parseTimeToSeconds(cues[cues.length - 1].time) + 5 : 0;
+  const m = String(Math.floor(lastSec / 60)).padStart(2, '0');
+  const s = String(Math.floor(lastSec % 60)).padStart(2, '0');
+  cues.push({ time: `${m}:${s}`, text: "New voiceover line here." });
+  renderCues();
+}
+
+function deleteCue(idx) {
+  cues.splice(idx, 1);
+  renderCues();
+}
+
+videoFile.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('vidName').textContent = `✅ ${file.name}`;
+  player.src = URL.createObjectURL(file);
+  player.load();
+});
+
+function startSyncedPlayback() {
+  stopSyncedPlayback();
+  triggeredSet.clear();
+  isPlaying = true;
+  liveSub.style.display = 'none';
+
+  const hasVideo = Boolean(player.src);
+  if (hasVideo) {
+    player.currentTime = 0;
+    player.muted = true; // Mute raw video so TTS voice is crystal clear
+    player.play();
+  } else {
+    fallbackStart = performance.now();
+  }
+
+  timerInterval = setInterval(() => {
+    if (!isPlaying) return;
+    const currentSec = hasVideo ? player.currentTime : (performance.now() - fallbackStart) / 1000;
+    const totalSec = (hasVideo && player.duration) ? player.duration : 50;
+
+    clockDisplay.textContent = `⏱️ ${formatSeconds(currentSec)} / ${formatSeconds(totalSec)}`;
+
+    cues.forEach((cue, idx) => {
+      const targetSec = parseTimeToSeconds(cue.time);
+      if (!triggeredSet.has(idx) && currentSec >= targetSec && currentSec < targetSec + 1.2) {
+        triggeredSet.add(idx);
+        speakText(cue.text, idx);
+      }
+    });
+
+    if (currentSec >= totalSec) {
+      stopSyncedPlayback();
+    }
+  }, 100);
+}
+
+function stopSyncedPlayback() {
+  isPlaying = false;
+  if (timerInterval) clearInterval(timerInterval);
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (player.src) {
+    player.pause();
+    player.currentTime = 0;
+  }
+  document.querySelectorAll('.cue-card').forEach(c => c.classList.remove('speaking'));
+}
+
+btnStartSync.addEventListener('click', startSyncedPlayback);
+btnStopSync.addEventListener('click', stopSyncedPlayback);
+
+renderCues();
+</script>
+</body>
+</html>
