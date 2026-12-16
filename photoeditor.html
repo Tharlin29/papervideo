@@ -3,57 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Touch Image & Text Editor</title>
+    <title>Precision Touch Image & Text Style Editor</title>
+    <!-- Tesseract.js -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- Google Fonts for Rich Text Styling -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Noto+Sans+Myanmar:wght@400;700&family=Oswald:wght@500;700&family=Pacifico&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { margin: 0; padding: 12px; background: #121212; color: #ffffff; display: flex; flex-direction: column; align-items: center; }
-        h3 { margin: 5px 0 8px 0; color: #4facfe; font-size: 18px; }
-        #status { font-size: 13px; color: #00f2fe; text-align: center; margin-bottom: 10px; min-height: 20px; padding: 0 10px; }
+        body { margin: 0; padding: 10px; background: #121212; color: #ffffff; display: flex; flex-direction: column; align-items: center; }
+        h3 { margin: 4px 0 6px 0; color: #4facfe; font-size: 17px; }
+        #status { font-size: 12px; color: #00f2fe; text-align: center; margin-bottom: 8px; min-height: 18px; }
 
-        /* Mode Switcher Tabs */
-        .mode-bar { display: flex; gap: 8px; width: 100%; max-width: 600px; margin-bottom: 10px; }
+        /* Mode Switcher */
+        .mode-bar { display: flex; gap: 8px; width: 100%; max-width: 600px; margin-bottom: 8px; }
         .mode-btn { flex: 1; padding: 10px; border: 1px solid #444; background: #222; color: #ccc; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; text-align: center; }
         .mode-btn.active { background: #4facfe; color: #000; border-color: #4facfe; }
 
-        /* Canvas Workspace */
-        .canvas-area { width: 100%; max-width: 600px; background: #1e1e1e; padding: 8px; border-radius: 10px; display: flex; justify-content: center; align-items: center; border: 1px solid #333; margin-bottom: 15px; }
-        canvas { max-width: 100%; height: auto; border: 1px dashed #666; touch-action: none; /* Prevents page scrolling while dragging on canvas */ }
+        /* Canvas Area */
+        .canvas-area { width: 100%; max-width: 600px; background: #1e1e1e; padding: 6px; border-radius: 10px; display: flex; justify-content: center; align-items: center; border: 1px solid #333; margin-bottom: 10px; position: relative; }
+        canvas { max-width: 100%; height: auto; border: 1px dashed #666; touch-action: none; }
+
+        /* Precision Micro-Adjustment Bar */
+        .nudge-bar { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 600px; background: #1e1e1e; padding: 8px 12px; border-radius: 8px; border: 1px solid #333; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
+        .nudge-group { display: flex; align-items: center; gap: 4px; }
+        .nudge-group span { font-size: 11px; color: #aaa; margin-right: 2px; }
+        .nudge-btn { background: #2c2c2c; color: #fff; border: 1px solid #555; border-radius: 6px; padding: 6px 10px; font-size: 13px; font-weight: bold; cursor: pointer; }
+        .nudge-btn:active { background: #4facfe; color: #000; }
 
         /* Controls Panel */
-        .controls-area { width: 100%; max-width: 600px; background: #1e1e1e; padding: 15px; border-radius: 10px; border: 1px solid #333; display: flex; flex-direction: column; gap: 12px; }
-        .control-group { display: flex; flex-direction: column; gap: 5px; }
-        label { font-size: 12px; color: #aaa; font-weight: 600; }
-        input[type="text"], select, input[type="number"] { padding: 10px; border-radius: 6px; border: 1px solid #444; background: #2a2a2a; color: #fff; font-size: 14px; width: 100%; }
-        input[type="color"] { width: 100%; height: 38px; border: none; border-radius: 6px; cursor: pointer; background: none; }
+        .controls-area { width: 100%; max-width: 600px; background: #1e1e1e; padding: 14px; border-radius: 10px; border: 1px solid #333; display: flex; flex-direction: column; gap: 10px; }
+        .control-group { display: flex; flex-direction: column; gap: 4px; }
+        label { font-size: 11px; color: #aaa; font-weight: 600; }
+        input[type="text"], select, input[type="number"] { padding: 9px; border-radius: 6px; border: 1px solid #444; background: #2a2a2a; color: #fff; font-size: 13px; width: 100%; }
+        input[type="color"] { width: 100%; height: 36px; border: none; border-radius: 6px; cursor: pointer; background: none; }
+        input[type="range"] { width: 100%; accent-color: #4facfe; }
         .row { display: flex; gap: 8px; }
         .row > div { flex: 1; }
 
-        button { padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+        button { padding: 11px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
         .btn-success { background: #28a745; color: #fff; }
-        .btn-danger { background: #dc3545; color: #fff; padding: 8px 12px; font-size: 12px; }
-        .btn-primary { background: #4facfe; color: #000; }
-        .btn-toggle { background: #333; color: #fff; border: 1px solid #555; flex: 1; }
+        .btn-danger { background: #dc3545; color: #fff; padding: 8px 10px; font-size: 12px; }
+        .btn-toggle { background: #2c2c2c; color: #fff; border: 1px solid #555; flex: 1; padding: 8px; font-size: 12px; }
         .btn-toggle.active { background: #4facfe; color: #000; border-color: #4facfe; }
 
-        .file-upload { border: 2px dashed #4facfe; padding: 14px; text-align: center; border-radius: 8px; cursor: pointer; background: rgba(79, 172, 254, 0.08); font-size: 14px; font-weight: bold; color: #4facfe; }
+        .file-upload { border: 2px dashed #4facfe; padding: 12px; text-align: center; border-radius: 8px; cursor: pointer; background: rgba(79, 172, 254, 0.08); font-size: 13px; font-weight: bold; color: #4facfe; }
         .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
-    <h3>✨ Smart Touch Image & Text Editor</h3>
+    <h3>✨ Precision Touch Image & Text Style Editor</h3>
     <div id="status">ပုံတစ်ပုံ Upload တင်ပြီး စတင်ပါ။</div>
 
-    <!-- Mode Selection -->
+    <!-- Mode Switcher -->
     <div class="mode-bar">
         <div id="modeTextBtn" class="mode-btn active" onclick="setMode('text')">🔤 စာသား Select ဆွဲရန်</div>
         <div id="modeImageBtn" class="mode-btn" onclick="setMode('image')">🖼️ ပုံ Select ဆွဲရန်</div>
     </div>
 
-    <!-- Canvas Area -->
+    <!-- Canvas Workspace -->
     <div class="canvas-area">
         <canvas id="editorCanvas"></canvas>
+    </div>
+
+    <!-- Precision Nudge & Size Bar (Visible when a box is selected) -->
+    <div id="nudgeBar" class="nudge-bar hidden">
+        <div class="nudge-group">
+            <span>နေရာရွှေ့:</span>
+            <button type="button" class="nudge-btn" onclick="nudgeBox(-2, 0, 0, 0)">⬅️</button>
+            <button type="button" class="nudge-btn" onclick="nudgeBox(0, -2, 0, 0)">⬆️</button>
+            <button type="button" class="nudge-btn" onclick="nudgeBox(0, 2, 0, 0)">⬇️</button>
+            <button type="button" class="nudge-btn" onclick="nudgeBox(2, 0, 0, 0)">➡️</button>
+        </div>
+        <div class="nudge-group">
+            <span>ဘောင်ဆိုဒ်:</span>
+            <button type="button" class="nudge-btn" onclick="nudgeBox(0, 0, 4, 0)">W+</button>
+            <button type="button" class="nudge-btn" onclick="nudgeBox(0, 0, -4, 0)">W-</button>
+            <button type="button" class="nudge-btn" onclick="nudgeBox(0, 0, 0, 4)">H+</button>
+            <button type="button" class="nudge-btn" onclick="nudgeBox(0, 0, 0, -4)">H-</button>
+        </div>
     </div>
 
     <!-- Controls Panel -->
@@ -73,28 +101,31 @@
                 </select>
             </div>
             <div class="control-group" style="justify-content: flex-end;">
-                <button type="button" id="undoBtn" class="btn-danger" disabled>↩️ နောက်ဆုံးပြင်ဆင်မှုဖျက်ရန်</button>
+                <button type="button" id="deleteItemBtn" class="btn-danger" disabled>🗑️ ရွေးထားသောဘောင်ဖျက်ရန်</button>
             </div>
         </div>
 
         <hr style="border-color: #333; width: 100%; margin: 2px 0;">
 
-        <!-- TEXT EDITOR PANEL -->
+        <!-- TEXT STYLE EDITOR PANEL -->
         <div id="textEditorPanel" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
             <div class="control-group">
-                <label>ရွေးချယ်ထားသော စာသား (Edit Text)</label>
+                <label>ပြင်ဆင်မည့် စာသား (Edit Text)</label>
                 <input type="text" id="textInput" placeholder="စာသားအသစ် ရိုက်ထည့်ပါ">
             </div>
 
             <div class="row">
                 <div class="control-group">
-                    <label>Font Style</label>
+                    <label>Font Style (ဒီဇိုင်း)</label>
                     <select id="fontFamily">
-                        <option value="Arial">Arial (Sans-serif)</option>
-                        <option value="'Times New Roman'">Times New Roman</option>
-                        <option value="Georgia">Georgia (Serif)</option>
-                        <option value="Impact">Impact (Bold Display)</option>
-                        <option value="'Courier New'">Courier New</option>
+                        <option value="'Montserrat', sans-serif">Montserrat (Modern Sans)</option>
+                        <option value="'Playfair Display', serif">Playfair Display (Luxury Serif)</option>
+                        <option value="'Pacifico', cursive">Pacifico (Handwriting / Script)</option>
+                        <option value="'Oswald', sans-serif">Oswald (Tall Bold Poster)</option>
+                        <option value="'Roboto', sans-serif">Roboto (Clean Standard)</option>
+                        <option value="'Noto Sans Myanmar', sans-serif">Noto Sans Myanmar (မြန်မာ)</option>
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="'Times New Roman', serif">Times New Roman</option>
                     </select>
                 </div>
                 <div class="control-group">
@@ -103,9 +134,22 @@
                 </div>
             </div>
 
+            <!-- Style Toggles & Alignment -->
             <div class="row">
                 <button type="button" id="boldBtn" class="btn-toggle"><b>B</b> Bold</button>
                 <button type="button" id="italicBtn" class="btn-toggle"><i>I</i> Italic</button>
+                <button type="button" id="shadowBtn" class="btn-toggle">Shadow</button>
+            </div>
+
+            <div class="row">
+                <button type="button" id="alignLeftBtn" class="btn-toggle">⬅️ Left</button>
+                <button type="button" id="alignCenterBtn" class="btn-toggle active">↔️ Center</button>
+                <button type="button" id="alignRightBtn" class="btn-toggle">➡️ Right</button>
+            </div>
+
+            <div class="control-group">
+                <label>စာလုံးအကွာအဝေး (Letter Spacing): <span id="spacingVal">0</span>px</label>
+                <input type="range" id="letterSpacing" min="-2" max="15" value="0">
             </div>
 
             <div class="row">
@@ -136,7 +180,7 @@
                 </div>
                 <div class="control-group">
                     <label>ထောင့်အဝိုင်း (Border Radius)</label>
-                    <input type="number" id="imgRadius" value="0" min="0" max="200">
+                    <input type="number" id="imgRadius" value="0" min="0" max="300">
                 </div>
             </div>
         </div>
@@ -148,15 +192,18 @@
         const canvas = document.getElementById('editorCanvas');
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         const statusEl = document.getElementById('status');
+        const nudgeBar = document.getElementById('nudgeBar');
 
         let baseImage = null;
-        let currentMode = 'text'; // 'text' or 'image'
-        let editItems = []; // Stores both edited text blocks and replaced sub-images
+        let currentMode = 'text';
+        let editItems = [];
         let selectedIndex = -1;
 
-        // Drag Selection State
-        let isDragging = false;
+        // Interaction State: 'none' | 'creating' | 'moving' | 'resizing'
+        let actionState = 'none';
+        let activeHandle = ''; // 'tl', 'tr', 'bl', 'br'
         let startX = 0, startY = 0, currentX = 0, currentY = 0;
+        let origBox = null;
 
         // UI Elements
         const imageInput = document.getElementById('imageInput');
@@ -169,20 +216,26 @@
         const fontSize = document.getElementById('fontSize');
         const boldBtn = document.getElementById('boldBtn');
         const italicBtn = document.getElementById('italicBtn');
+        const shadowBtn = document.getElementById('shadowBtn');
+        const alignLeftBtn = document.getElementById('alignLeftBtn');
+        const alignCenterBtn = document.getElementById('alignCenterBtn');
+        const alignRightBtn = document.getElementById('alignRightBtn');
+        const letterSpacing = document.getElementById('letterSpacing');
+        const spacingVal = document.getElementById('spacingVal');
         const textColor = document.getElementById('textColor');
         const bgColor = document.getElementById('bgColor');
         const imgFitMode = document.getElementById('imgFitMode');
         const imgRadius = document.getElementById('imgRadius');
         const downloadBtn = document.getElementById('downloadBtn');
-        const undoBtn = document.getElementById('undoBtn');
+        const deleteItemBtn = document.getElementById('deleteItemBtn');
 
         function setMode(mode) {
             currentMode = mode;
             document.getElementById('modeTextBtn').classList.toggle('active', mode === 'text');
             document.getElementById('modeImageBtn').classList.toggle('active', mode === 'image');
             statusEl.innerText = mode === 'text' 
-                ? "✍️ ပြင်ချင်သော စာသားပေါ်တွင် လက်ဖြင့် ဖိဆွဲပြီး Select ပေးပါ။" 
-                : "🖼️ အစားထိုးချင်သော ပုံနေရာပေါ်တွင် လက်ဖြင့် ဖိဆွဲပြီး Select ပေးပါ။";
+                ? "✍️ စာသားပေါ်တွင် လက်ဖြင့်ဖိဆွဲပြီး Select ပေးပါ (ထောင့်စွန်းများမှ ပြန်ညှိနိုင်သည်)" 
+                : "🖼️ ပုံနေရာပေါ်တွင် လက်ဖြင့်ဖိဆွဲပြီး Select ပေးပါ။";
         }
 
         // 1. Load Main Image
@@ -198,33 +251,64 @@
                     editItems = [];
                     selectedIndex = -1;
                     downloadBtn.disabled = false;
+                    nudgeBar.classList.add('hidden');
                     renderCanvas(true);
-                    statusEl.innerText = "✅ ပုံတင်ပြီးပါပြီ။ ပြင်လိုသော စာသား (သို့) ပုံပေါ်တွင် လက်ဖြင့်ဖိဆွဲပြီး Select ပေးပါ။";
+                    statusEl.innerText = "✅ ပုံတင်ပြီးပါပြီ။ ပြင်လိုသော နေရာကို လက်ဖြင့်ဖိဆွဲပါ။";
                 };
                 baseImage.src = event.target.result;
             };
             reader.readAsDataURL(file);
         });
 
-        // 2. Get Accurate Coordinates for Touch & Mouse
+        // 2. Accurate Touch & Mouse Coordinates
         function getPointerPos(e) {
             const rect = canvas.getBoundingClientRect();
             const scaleX = canvas.width / rect.width;
             const scaleY = canvas.height / rect.height;
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const touch = e.touches ? e.touches[0] : e;
             return {
-                x: (clientX - rect.left) * scaleX,
-                y: (clientY - rect.top) * scaleY
+                x: (touch.clientX - rect.left) * scaleX,
+                y: (touch.clientY - rect.top) * scaleY
             };
         }
 
-        // 3. Touch / Mouse Drag Events on Canvas
+        // Hit-test Corner Resize Handles for Selected Box
+        function getHandleAtPos(pos, item) {
+            const rect = canvas.getBoundingClientRect();
+            const hitRadius = (canvas.width / rect.width) * 18; // Generous 18px screen touch target
+            const handles = {
+                tl: { x: item.x, y: item.y },
+                tr: { x: item.x + item.w, y: item.y },
+                bl: { x: item.x, y: item.y + item.h },
+                br: { x: item.x + item.w, y: item.y + item.h }
+            };
+            for (const [key, pt] of Object.entries(handles)) {
+                if (Math.hypot(pos.x - pt.x, pos.y - pt.y) <= hitRadius) {
+                    return key;
+                }
+            }
+            return '';
+        }
+
+        // 3. Touch / Mouse Handlers
         function handleStart(e) {
             if (!baseImage) return;
             const pos = getPointerPos(e);
 
-            // Check if user tapped an existing edited item first
+            // A. Check if user grabbed a corner resize handle of currently selected box
+            if (selectedIndex !== -1) {
+                const handle = getHandleAtPos(pos, editItems[selectedIndex]);
+                if (handle) {
+                    actionState = 'resizing';
+                    activeHandle = handle;
+                    startX = pos.x;
+                    startY = pos.y;
+                    origBox = { ...editItems[selectedIndex] };
+                    return;
+                }
+            }
+
+            // B. Check if user touched inside an existing box to select & move it
             const existingIdx = editItems.findIndex(item => 
                 pos.x >= item.x && pos.x <= item.x + item.w &&
                 pos.y >= item.y && pos.y <= item.y + item.h
@@ -232,13 +316,17 @@
 
             if (existingIdx !== -1) {
                 selectedIndex = existingIdx;
+                actionState = 'moving';
+                startX = pos.x;
+                startY = pos.y;
+                origBox = { ...editItems[selectedIndex] };
                 openEditorForItem(editItems[selectedIndex]);
                 renderCanvas(true);
                 return;
             }
 
-            // Otherwise start dragging a new selection box
-            isDragging = true;
+            // C. Otherwise start creating a new selection box
+            actionState = 'creating';
             startX = pos.x;
             startY = pos.y;
             currentX = pos.x;
@@ -246,33 +334,62 @@
         }
 
         function handleMove(e) {
-            if (!isDragging) return;
+            if (actionState === 'none') return;
             e.preventDefault();
             const pos = getPointerPos(e);
-            currentX = pos.x;
-            currentY = pos.y;
+
+            if (actionState === 'creating') {
+                currentX = pos.x;
+                currentY = pos.y;
+            } 
+            else if (actionState === 'moving' && selectedIndex !== -1) {
+                const dx = pos.x - startX;
+                const dy = pos.y - startY;
+                editItems[selectedIndex].x = origBox.x + dx;
+                editItems[selectedIndex].y = origBox.y + dy;
+            } 
+            else if (actionState === 'resizing' && selectedIndex !== -1) {
+                const item = editItems[selectedIndex];
+                const dx = pos.x - startX;
+                const dy = pos.y - startY;
+
+                if (activeHandle.includes('r')) item.w = Math.max(15, origBox.w + dx);
+                if (activeHandle.includes('b')) item.h = Math.max(15, origBox.h + dy);
+                if (activeHandle.includes('l')) {
+                    const newW = Math.max(15, origBox.w - dx);
+                    item.x = origBox.x + (origBox.w - newW);
+                    item.w = newW;
+                }
+                if (activeHandle.includes('t')) {
+                    const newH = Math.max(15, origBox.h - dy);
+                    item.y = origBox.y + (origBox.h - newH);
+                    item.h = newH;
+                }
+            }
             renderCanvas(true);
         }
 
         async function handleEnd() {
-            if (!isDragging) return;
-            isDragging = false;
+            if (actionState === 'none') return;
+            const prevAction = actionState;
+            actionState = 'none';
 
-            const x = Math.min(startX, currentX);
-            const y = Math.min(startY, currentY);
-            const w = Math.abs(currentX - startX);
-            const h = Math.abs(currentY - startY);
+            if (prevAction === 'creating') {
+                const x = Math.min(startX, currentX);
+                const y = Math.min(startY, currentY);
+                const w = Math.abs(currentX - startX);
+                const h = Math.abs(currentY - startY);
 
-            // Ignore accidental tiny taps
-            if (w < 10 || h < 10) {
-                renderCanvas(true);
-                return;
-            }
+                if (w < 12 || h < 12) {
+                    renderCanvas(true);
+                    return;
+                }
 
-            if (currentMode === 'text') {
-                await createTextSelection(x, y, w, h);
-            } else {
-                createImageSelection(x, y, w, h);
+                if (currentMode === 'text') {
+                    await createTextSelection(x, y, w, h);
+                } else {
+                    createImageSelection(x, y, w, h);
+                }
             }
         }
 
@@ -284,11 +401,20 @@
         canvas.addEventListener('touchmove', handleMove, { passive: false });
         window.addEventListener('touchend', handleEnd);
 
-        // 4. Create Text Selection & Run OCR on Cropped Region
-        async function createTextSelection(x, y, w, h) {
-            statusEl.innerText = "⏳ ရွေးချယ်ထားသော စာသားကို ဖတ်ရှုနေပါသည်...";
+        // Micro-adjustment via D-Pad buttons
+        function nudgeBox(dx, dy, dw, dh) {
+            if (selectedIndex === -1) return;
+            const item = editItems[selectedIndex];
+            item.x += dx;
+            item.y += dy;
+            item.w = Math.max(10, item.w + dw);
+            item.h = Math.max(10, item.h + dh);
+            renderCanvas(true);
+        }
 
-            // Crop the selected area onto a temporary canvas for fast, accurate OCR
+        // 4. Create Text Selection & Run OCR
+        async function createTextSelection(x, y, w, h) {
+            statusEl.innerText = "⏳ စာသားကို ဖတ်ရှုနေပါသည်...";
             const tempCanvas = document.createElement('canvas');
             tempCanvas.width = w;
             tempCanvas.height = h;
@@ -308,21 +434,23 @@
             const newItem = {
                 type: 'text',
                 x, y, w, h,
-                text: detectedText || "Text Here",
-                fontSize: Math.max(14, Math.round(h * 0.75)),
-                fontFamily: 'Arial',
+                text: detectedText || "Edit Text",
+                fontSize: Math.max(14, Math.round(h * 0.72)),
+                fontFamily: "'Montserrat', sans-serif",
                 bold: true,
                 italic: false,
+                shadow: false,
+                align: 'center',
+                spacing: 0,
                 textColor: colors.fg,
                 bgColor: colors.bg
             };
 
             editItems.push(newItem);
             selectedIndex = editItems.length - 1;
-            undoBtn.disabled = false;
             openEditorForItem(newItem);
             renderCanvas(true);
-            statusEl.innerText = "✅ စာသားကို အောက်ပါအကွက်တွင် စိတ်ကြိုက်ပြင်ဆင်နိုင်ပါပြီ။";
+            statusEl.innerText = "✅ ထောင့်စွန်းအဝိုင်းလေးများမှ ဘောင်အရွယ်အစား ပြန်ညှိနိုင်ပါသည်။";
         }
 
         // 5. Create Image Selection Slot
@@ -337,13 +465,12 @@
 
             editItems.push(newItem);
             selectedIndex = editItems.length - 1;
-            undoBtn.disabled = false;
             openEditorForItem(newItem);
             renderCanvas(true);
             statusEl.innerText = "✅ ပုံနေရာ Select မှတ်ပြီးပါပြီ။ အောက်ပါခလုတ်မှ ပုံအသစ်ရွေးထည့်ပါ။";
         }
 
-        // 6. Auto Detect Colors inside Selection
+        // 6. Auto Detect Background & Foreground Colors
         function detectColors(ctxArea, w, h) {
             const imgData = ctxArea.getImageData(0, 0, w, h).data;
             const colorCounts = {};
@@ -377,8 +504,11 @@
             return { bg: toHex(...bgRgb), fg: toHex(...fgRgb) };
         }
 
-        // 7. Show Appropriate Editor Panel
+        // 7. Populate Editor Panel
         function openEditorForItem(item) {
+            nudgeBar.classList.remove('hidden');
+            deleteItemBtn.disabled = false;
+
             if (item.type === 'text') {
                 textEditorPanel.classList.remove('hidden');
                 imageEditorPanel.classList.add('hidden');
@@ -387,8 +517,16 @@
                 fontSize.value = item.fontSize;
                 textColor.value = item.textColor;
                 bgColor.value = item.bgColor;
+                letterSpacing.value = item.spacing || 0;
+                spacingVal.innerText = item.spacing || 0;
+
                 boldBtn.classList.toggle('active', item.bold);
                 italicBtn.classList.toggle('active', item.italic);
+                shadowBtn.classList.toggle('active', item.shadow);
+
+                alignLeftBtn.classList.toggle('active', item.align === 'left');
+                alignCenterBtn.classList.toggle('active', item.align === 'center');
+                alignRightBtn.classList.toggle('active', item.align === 'right');
             } else {
                 imageEditorPanel.classList.remove('hidden');
                 textEditorPanel.classList.add('hidden');
@@ -397,7 +535,7 @@
             }
         }
 
-        // 8. Render Everything on Canvas
+        // 8. Render Canvas with Guides & Resize Handles
         function renderCanvas(showGuides = true) {
             if (!baseImage) return;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -409,21 +547,36 @@
                     ctx.fillStyle = item.bgColor;
                     ctx.fillRect(item.x, item.y, item.w, item.h);
 
-                    // Draw Text Centered Vertically inside Box
+                    // Text Style Settings
+                    ctx.save();
                     ctx.font = `${item.italic ? 'italic ' : ''}${item.bold ? 'bold ' : ''}${item.fontSize}px ${item.fontFamily}`;
                     ctx.fillStyle = item.textColor;
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(item.text, item.x + 2, item.y + item.h / 2);
+                    if ('letterSpacing' in ctx) {
+                        ctx.letterSpacing = `${item.spacing || 0}px`;
+                    }
+
+                    if (item.shadow) {
+                        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+                        ctx.shadowBlur = 6;
+                        ctx.shadowOffsetX = 2;
+                        ctx.shadowOffsetY = 2;
+                    }
+
+                    let drawX = item.x + 4;
+                    ctx.textAlign = item.align || 'center';
+                    if (item.align === 'center') drawX = item.x + item.w / 2;
+                    else if (item.align === 'right') drawX = item.x + item.w - 4;
+
+                    ctx.fillText(item.text, drawX, item.y + item.h / 2);
+                    ctx.restore();
                 } 
                 else if (item.type === 'image' && item.imgObj) {
                     ctx.save();
-                    // Rounded rectangle clip if radius > 0
                     roundRectClip(ctx, item.x, item.y, item.w, item.h, item.radius);
-                    
                     if (item.fitMode === 'stretch') {
                         ctx.drawImage(item.imgObj, item.x, item.y, item.w, item.h);
                     } else {
-                        // Object-fit: cover logic
                         const imgRatio = item.imgObj.width / item.imgObj.height;
                         const boxRatio = item.w / item.h;
                         let drawW, drawH, offsetX, offsetY;
@@ -443,23 +596,54 @@
                     ctx.restore();
                 }
 
-                // Draw Selection Border in Edit Mode
+                // Draw Selection Borders & Corner Handles
                 if (showGuides) {
-                    ctx.strokeStyle = (idx === selectedIndex) ? '#00f2fe' : 'rgba(255, 255, 255, 0.7)';
-                    ctx.lineWidth = (idx === selectedIndex) ? 3 : 1.5;
-                    ctx.setLineDash([6, 4]);
+                    const isSelected = (idx === selectedIndex);
+                    ctx.strokeStyle = isSelected ? '#00f2fe' : 'rgba(255, 255, 255, 0.6)';
+                    ctx.lineWidth = isSelected ? 2.5 : 1.5;
+                    ctx.setLineDash([5, 3]);
                     ctx.strokeRect(item.x, item.y, item.w, item.h);
                     ctx.setLineDash([]);
+
+                    // Draw Corner Resize Circles for Selected Box
+                    if (isSelected) {
+                        const r = Math.max(6, canvas.width * 0.01);
+                        const corners = [
+                            [item.x, item.y],
+                            [item.x + item.w, item.y],
+                            [item.x, item.y + item.h],
+                            [item.x + item.w, item.y + item.h]
+                        ];
+                        corners.forEach(([cx, cy]) => {
+                            ctx.beginPath();
+                            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                            ctx.fillStyle = '#00f2fe';
+                            ctx.fill();
+                            ctx.strokeStyle = '#000';
+                            ctx.lineWidth = 1.5;
+                            ctx.stroke();
+                        });
+                    }
                 }
             });
 
-            // Draw Active Dragging Box
-            if (isDragging && showGuides) {
+            // Draw Active Crosshair & Drag Box while finger is dragging
+            if (actionState === 'creating' && showGuides) {
                 const x = Math.min(startX, currentX);
                 const y = Math.min(startY, currentY);
                 const w = Math.abs(currentX - startX);
                 const h = Math.abs(currentY - startY);
-                ctx.fillStyle = currentMode === 'text' ? 'rgba(79, 172, 254, 0.25)' : 'rgba(0, 242, 254, 0.25)';
+
+                // Precision Crosshair lines at finger tip
+                ctx.strokeStyle = 'rgba(0, 242, 254, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(currentX, 0); ctx.lineTo(currentX, canvas.height);
+                ctx.moveTo(0, currentY); ctx.lineTo(canvas.width, currentY);
+                ctx.stroke();
+
+                // Selection Rect
+                ctx.fillStyle = 'rgba(79, 172, 254, 0.25)';
                 ctx.fillRect(x, y, w, h);
                 ctx.strokeStyle = '#00f2fe';
                 ctx.lineWidth = 2;
@@ -478,7 +662,7 @@
             ctx.clip();
         }
 
-        // 9. Update Listeners for Text Controls
+        // 9. Text Style Control Listeners
         function updateText() {
             if (selectedIndex === -1 || editItems[selectedIndex].type !== 'text') return;
             const item = editItems[selectedIndex];
@@ -487,6 +671,8 @@
             item.fontSize = parseInt(fontSize.value) || 16;
             item.textColor = textColor.value;
             item.bgColor = bgColor.value;
+            item.spacing = parseInt(letterSpacing.value) || 0;
+            spacingVal.innerText = item.spacing;
             renderCanvas(true);
         }
 
@@ -495,6 +681,7 @@
         fontSize.addEventListener('input', updateText);
         textColor.addEventListener('input', updateText);
         bgColor.addEventListener('input', updateText);
+        letterSpacing.addEventListener('input', updateText);
 
         boldBtn.addEventListener('click', () => {
             if (selectedIndex === -1) return;
@@ -510,7 +697,26 @@
             updateText();
         });
 
-        // 10. Update Listeners for Sub-Image Replacement
+        shadowBtn.addEventListener('click', () => {
+            if (selectedIndex === -1) return;
+            editItems[selectedIndex].shadow = !editItems[selectedIndex].shadow;
+            shadowBtn.classList.toggle('active');
+            updateText();
+        });
+
+        function setAlign(align) {
+            if (selectedIndex === -1) return;
+            editItems[selectedIndex].align = align;
+            alignLeftBtn.classList.toggle('active', align === 'left');
+            alignCenterBtn.classList.toggle('active', align === 'center');
+            alignRightBtn.classList.toggle('active', align === 'right');
+            updateText();
+        }
+        alignLeftBtn.addEventListener('click', () => setAlign('left'));
+        alignCenterBtn.addEventListener('click', () => setAlign('center'));
+        alignRightBtn.addEventListener('click', () => setAlign('right'));
+
+        // 10. Sub-image Replacement Listeners
         subImageInput.addEventListener('change', (e) => {
             if (selectedIndex === -1 || editItems[selectedIndex].type !== 'image') return;
             const file = e.target.files[0];
@@ -521,7 +727,7 @@
                 img.onload = () => {
                     editItems[selectedIndex].imgObj = img;
                     renderCanvas(true);
-                    statusEl.innerText = "✅ ပုံအသစ် အစားထိုးထည့်သွင်းပြီးပါပြီ။";
+                    statusEl.innerText = "✅ ပုံအသစ် ထည့်သွင်းပြီးပါပြီ။";
                 };
                 img.src = ev.target.result;
             };
@@ -529,40 +735,41 @@
         });
 
         imgFitMode.addEventListener('change', () => {
-            if (selectedIndex === -1 || editItems[selectedIndex].type !== 'image') return;
+            if (selectedIndex === -1) return;
             editItems[selectedIndex].fitMode = imgFitMode.value;
             renderCanvas(true);
         });
 
         imgRadius.addEventListener('input', () => {
-            if (selectedIndex === -1 || editItems[selectedIndex].type !== 'image') return;
+            if (selectedIndex === -1) return;
             editItems[selectedIndex].radius = parseInt(imgRadius.value) || 0;
             renderCanvas(true);
         });
 
-        // 11. Undo Last Action
-        undoBtn.addEventListener('click', () => {
-            if (editItems.length === 0) return;
-            editItems.pop();
+        // 11. Delete Selected Item
+        deleteItemBtn.addEventListener('click', () => {
+            if (selectedIndex === -1) return;
+            editItems.splice(selectedIndex, 1);
             selectedIndex = editItems.length - 1;
             if (selectedIndex >= 0) {
                 openEditorForItem(editItems[selectedIndex]);
             } else {
                 textEditorPanel.classList.add('hidden');
                 imageEditorPanel.classList.add('hidden');
-                undoBtn.disabled = true;
+                nudgeBar.classList.add('hidden');
+                deleteItemBtn.disabled = true;
             }
             renderCanvas(true);
         });
 
-        // 12. Download Clean PNG
+        // 12. Export Clean PNG
         downloadBtn.addEventListener('click', () => {
-            renderCanvas(false); // Hide selection guides
+            renderCanvas(false);
             const link = document.createElement('a');
-            link.download = 'edited-poster.png';
+            link.download = 'edited-design.png';
             link.href = canvas.toDataURL('image/png');
             link.click();
-            renderCanvas(true); // Show guides again
+            renderCanvas(true);
         });
     </script>
 </body>
