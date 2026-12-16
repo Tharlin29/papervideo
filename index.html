@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GBTK STUDIO - 3D Red Envelope DIY Video Maker</title>
+<title>GBTK STUDIO - 5-Pack Red Envelope DIY Video Maker</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -16,7 +16,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-  
+
   header {
     background: var(--panel);
     border-bottom: 1px solid var(--border);
@@ -26,7 +26,7 @@
     align-items: center;
     position: sticky; top: 0; z-index: 50;
   }
-  .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+  .brand { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 8px; }
   .brand span { background: linear-gradient(135deg, #ef4444, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .badge { font-size: 11px; background: rgba(245, 158, 11, 0.15); color: var(--gold); padding: 3px 8px; border-radius: 99px; border: 1px solid rgba(245, 158, 11, 0.3); }
 
@@ -35,13 +35,13 @@
     grid-template-columns: 1fr;
     gap: 16px;
     padding: 16px;
-    max-width: 1100px;
+    max-width: 1150px;
     margin: 0 auto;
     width: 100%;
     flex: 1;
   }
-  @media (min-width: 820px) {
-    .workspace { grid-template-columns: 360px 1fr; align-items: start; }
+  @media (min-width: 860px) {
+    .workspace { grid-template-columns: 390px 1fr; align-items: start; }
   }
 
   .card {
@@ -51,155 +51,151 @@
     padding: 16px;
     box-shadow: 0 10px 25px rgba(0,0,0,0.3);
   }
-  .card h2 { font-size: 14px; color: var(--gold); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .card h2 { font-size: 13px; color: var(--gold); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
 
-  .upload-box {
+  .upload-btn {
     border: 2px dashed #475569;
     border-radius: 12px;
-    padding: 20px 12px;
+    padding: 14px 12px;
     text-align: center;
     cursor: pointer;
+    background: rgba(15, 23, 42, 0.6);
+    margin-bottom: 12px;
     transition: 0.2s;
-    background: rgba(15, 23, 42, 0.5);
-    margin-bottom: 14px;
   }
-  .upload-box:hover, .upload-box.active { border-color: var(--gold); background: rgba(245, 158, 11, 0.08); }
-  .upload-box p { font-size: 13px; color: var(--text); font-weight: 600; margin-top: 6px; }
-  .upload-box small { font-size: 11px; color: var(--muted); display: block; margin-top: 4px; }
+  .upload-btn:hover { border-color: var(--gold); background: rgba(245, 158, 11, 0.08); }
+  .upload-btn p { font-size: 13px; font-weight: 700; color: #fff; }
+  .upload-btn small { font-size: 11px; color: var(--muted); }
 
-  .control-group { margin-bottom: 14px; }
-  .control-group label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-  .control-group input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
-  
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  select, input[type="text"] {
-    width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text);
-    padding: 8px 10px; border-radius: 8px; font-size: 13px; outline: none;
+  .slot-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .slot-item {
+    display: flex; align-items: center; gap: 8px;
+    background: #0f172a; border: 1px solid var(--border);
+    padding: 6px 8px; border-radius: 10px;
   }
-  select:focus, input[type="text"]:focus { border-color: var(--gold); }
+  .slot-thumb {
+    width: 38px; height: 48px; border-radius: 6px; background: #1e293b;
+    object-fit: cover; flex-shrink: 0; border: 1px solid #475569;
+  }
+  .slot-info { flex: 1; min-width: 0; }
+  .slot-info input {
+    width: 100%; background: transparent; border: none; border-bottom: 1px solid #334155;
+    color: #fff; font-size: 12px; font-weight: 600; padding: 3px 0; outline: none;
+  }
+  .slot-info input:focus { border-bottom-color: var(--gold); }
+  .slot-num { font-size: 11px; font-weight: 800; color: var(--gold); width: 18px; text-align: center; }
+
+  .control-group { margin-bottom: 12px; }
+  .control-group label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .control-group input[type="range"] { width: 100%; accent-color: var(--gold); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  select, input[type="text"].box-input {
+    width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text);
+    padding: 8px 10px; border-radius: 8px; font-size: 12px; outline: none;
+  }
 
   .btn {
-    width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 700; font-size: 14px;
+    width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 700; font-size: 13px;
     cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s;
   }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-play { background: #334155; color: #fff; margin-bottom: 10px; }
-  .btn-play:hover:not(:disabled) { background: #475569; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-play { background: #334155; color: #fff; margin-bottom: 8px; }
   .btn-record { background: linear-gradient(135deg, #ef4444, #d97706); color: #fff; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35); }
-  .btn-record:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
 
-  .preview-wrap {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-  }
+  .preview-wrap { display: flex; flex-direction: column; align-items: center; }
   .canvas-frame {
-    position: relative;
-    width: 100%;
-    max-width: 340px;
-    aspect-ratio: 9 / 16;
-    background: #000;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 20px 45px rgba(0,0,0,0.6);
-    border: 2px solid #334155;
+    width: 100%; max-width: 340px; aspect-ratio: 9 / 16;
+    background: #000; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.6); border: 2px solid #334155;
   }
   canvas { width: 100%; height: 100%; display: block; }
-  
   .status-bar {
-    margin-top: 12px; width: 100%; max-width: 340px;
-    background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border);
-    padding: 8px 12px; border-radius: 10px; font-size: 12px; color: var(--gold);
-    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 10px; width: 100%; max-width: 340px;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+    padding: 8px 12px; border-radius: 10px; font-size: 11px; color: var(--gold);
+    display: flex; justify-content: space-between; gap: 8px;
   }
-  .progress-track {
-    width: 100%; max-width: 340px; height: 6px; background: #1e293b; border-radius: 99px;
-    margin-top: 8px; overflow: hidden;
-  }
-  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ef4444, #f59e0b); transition: width 0.08s linear; }
+  .progress-track { width: 100%; max-width: 340px; height: 6px; background: #1e293b; border-radius: 99px; margin-top: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ef4444, #f59e0b); }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">✂️ <span>GBTK STUDIO</span> DIY Hongbao Video</div>
-  <div class="badge">9:16 HD Export</div>
+  <div class="brand">🧧 <span>GBTK STUDIO</span> 5-Pack DIY Showcase</div>
+  <div class="badge">Voice + 9:16 HD</div>
 </header>
 
 <div class="workspace">
-  <!-- Controls Panel -->
   <div class="card">
-    <h2>1. စာအိတ်ပုံထည့်ပါ (Upload Template)</h2>
-    <div class="upload-box" id="dropZone" onclick="document.getElementById('fileInput').click()">
-      <div style="font-size: 28px;">🧧</div>
-      <p id="fileName">စာအိတ် Template ပုံကို နှိပ်၍ရွေးပါ</p>
-      <small>အဖြူရောင်နောက်ခံပါသော 3:4 Red Envelope ပုံများ</small>
-      <input type="file" id="fileInput" accept="image/*" hidden>
+    <h2>1. စာအိတ်ပုံ (၅) ပုံ ရွေးတင်ပါ</h2>
+    <div class="upload-btn" onclick="document.getElementById('multiFiles').click()">
+      <p>📁 စာအိတ်ပုံ (၅) ပုံ တစ်ပြိုင်နက် ရွေးတင်ရန် နှိပ်ပါ</p>
+      <small>ပုံတစ်ပုံချင်းစီ၏ English နာမည်ကို အောက်တွင် ပြင်ရေးနိုင်သည်</small>
+      <input type="file" id="multiFiles" accept="image/*" multiple hidden>
     </div>
 
-    <h2>2. ဖြတ်မျဉ်းနှင့် ခေါက်ကြောင်း ချိန်ညှိရန်</h2>
-    <div class="control-group">
-      <label><span>အဖြူရောင်နောက်ခံ ဖျောက်အား (BG Clean)</span><span id="tolVal">35</span></label>
-      <input type="range" id="bgTolerance" min="5" max="80" value="35">
-    </div>
+    <div class="slot-list" id="slotList"></div>
 
+    <h2>2. ခေါက်ကြောင်းနှင့် နောက်ခံ ချိန်ညှိရန်</h2>
     <div class="grid-2">
       <div class="control-group">
-        <label><span>အပေါ်အဖုံး (Top Flap)</span><span id="topVal">22%</span></label>
+        <label><span>အပေါ်အဖုံး (Top)</span><span id="topVal">22%</span></label>
         <input type="range" id="topSplit" min="14" max="30" value="22">
       </div>
       <div class="control-group">
-        <label><span>အောက်ခေါက် (Bottom)</span><span id="botVal">68%</span></label>
+        <label><span>အောက်ခေါက် (Bot)</span><span id="botVal">68%</span></label>
         <input type="range" id="botSplit" min="60" max="78" value="68">
       </div>
     </div>
 
     <div class="grid-2">
       <div class="control-group">
-        <label><span>ဘယ်ကော်ကပ်သား (Left)</span><span id="leftVal">23%</span></label>
+        <label><span>ဘယ်အတောင် (Left)</span><span id="leftVal">23%</span></label>
         <input type="range" id="leftSplit" min="15" max="32" value="23">
       </div>
       <div class="control-group">
-        <label><span>ညာကော်ကပ်သား (Right)</span><span id="rightVal">77%</span></label>
+        <label><span>ညာအတောင် (Right)</span><span id="rightVal">77%</span></label>
         <input type="range" id="rightSplit" min="68" max="85" value="77">
       </div>
     </div>
 
-    <h2>3. Video စတိုင် ရွေးချယ်ရန်</h2>
-    <div class="grid-2" style="margin-bottom: 12px;">
+    <div class="grid-2">
       <div>
-        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">နောက်ခံအရောင် (Table BG)</label>
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">နောက်ခံစားပွဲ (Theme)</label>
         <select id="bgTheme">
-          <option value="wood">Warm Wood Desk (သစ်သားစားပွဲ)</option>
+          <option value="wood">Warm Wood Desk</option>
           <option value="cream">Festive Cream & Gold</option>
           <option value="crimson">Royal Red Velvet</option>
           <option value="pink">Cherry Blossom Pastel</option>
         </select>
       </div>
       <div>
-        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">ကြာချိန် (Duration)</label>
-        <select id="durationSel">
-          <option value="9">9 Seconds (Fast Reel)</option>
-          <option value="12" selected>12 Seconds (Standard)</option>
-          <option value="15">15 Seconds (Detailed)</option>
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">တစ်ပုံကြာချိန် (Per Card)</label>
+        <select id="perItemSec">
+          <option value="6">6 Secs / Envelope</option>
+          <option value="7.5" selected>7.5 Secs / Envelope</option>
+          <option value="9">9 Secs / Envelope</option>
         </select>
       </div>
     </div>
 
     <div class="control-group">
-      <label><span>အပေါ်ဆုံး စာသား (Header Title)</span></label>
-      <input type="text" id="promoText" value="DIY 2027 Fire Goat Red Envelope 🧧">
+      <label><span>နောက်ဆုံးအပိတ် စာတန်း (Outro CTA)</span></label>
+      <input type="text" class="box-input" id="outroSub" value="Available Now at GBTK STUDIO">
     </div>
 
-    <button class="btn btn-play" id="btnReplay" disabled>🔄 ပြန်ကြည့်မည် (Replay Preview)</button>
-    <button class="btn btn-record" id="btnExport" disabled>🎬 HD Video ထုတ်မည် (Download Video)</button>
+    <button class="btn btn-play" id="btnReplay" disabled>🔊 အသံနှင့်တကွ ပြန်ကြည့်မည် (Preview)</button>
+    <button class="btn btn-record" id="btnExport" disabled>🎬 5-Pack HD Video ထုတ်မည် (Download)</button>
   </div>
 
-  <!-- Video Preview Canvas -->
   <div class="card preview-wrap">
     <div class="canvas-frame">
       <canvas id="stage" width="1080" height="1920"></canvas>
     </div>
     <div class="status-bar">
-      <span id="stepLabel">အဆင့်: ပုံတင်ရန် စောင့်ဆိုင်းနေသည်...</span>
+      <span id="stepLabel">စာအိတ် (၅) ပုံ ရွေးတင်ပေးပါ...</span>
       <span id="timeLabel">0.0s</span>
     </div>
     <div class="progress-track">
@@ -211,206 +207,189 @@
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
 
-let rawImg = null;
-let cleanCanvas = document.createElement('canvas');
-let cleanCtx = cleanCanvas.getContext('2d');
-let cropBounds = { x: 0, y: 0, w: 100, h: 100 };
+const defaultNames = [
+  "Lucky Gold Ingot Baby Fire Goat",
+  "Festive Red Lantern Baby Goat",
+  "Lion Dance Costume Baby Sheep",
+  "Cherry Blossom Fire Goat",
+  "Lucky Tangerines & Coins Goat"
+];
 
+let envelopeItems = []; // { name, cleanCanvas, cropBounds, thumbUrl }
 let animId = null;
 let startTime = 0;
 let isRecording = false;
 let mediaRecorder = null;
 let recordedChunks = [];
+let lastSpokenIndex = -1;
+let outroSpoken = false;
 
-// UI Elements
-const fileInput = document.getElementById('fileInput');
-const bgTolerance = document.getElementById('bgTolerance');
+const multiFiles = document.getElementById('multiFiles');
+const slotList = document.getElementById('slotList');
 const topSplit = document.getElementById('topSplit');
 const botSplit = document.getElementById('botSplit');
 const leftSplit = document.getElementById('leftSplit');
 const rightSplit = document.getElementById('rightSplit');
 const bgTheme = document.getElementById('bgTheme');
-const durationSel = document.getElementById('durationSel');
-const promoText = document.getElementById('promoText');
+const perItemSec = document.getElementById('perItemSec');
+const outroSub = document.getElementById('outroSub');
 const btnReplay = document.getElementById('btnReplay');
 const btnExport = document.getElementById('btnExport');
 const stepLabel = document.getElementById('stepLabel');
 const timeLabel = document.getElementById('timeLabel');
 const progressBar = document.getElementById('progressBar');
 
-// Update labels & re-render
-[bgTolerance, topSplit, botSplit, leftSplit, rightSplit].forEach(el => {
+// Render initial 5 empty slots
+function renderSlotUI() {
+  slotList.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const item = envelopeItems[i];
+    const row = document.createElement('div');
+    row.className = 'slot-item';
+    row.innerHTML = `
+      <div class="slot-num">${i + 1}</div>
+      ${item ? `<img class="slot-thumb" src="${item.thumbUrl}">` : `<div class="slot-thumb" style="display:flex;align-items:center;justify-content:center;font-size:16px;">🧧</div>`}
+      <div class="slot-info">
+        <input type="text" data-idx="${i}" value="${item ? item.name : defaultNames[i]}" placeholder="Envelope English Name...">
+      </div>
+    `;
+    row.querySelector('input').addEventListener('input', e => {
+      const idx = parseInt(e.target.dataset.idx, 10);
+      if (envelopeItems[idx]) envelopeItems[idx].name = e.target.value;
+    });
+    slotList.appendChild(row);
+  }
+}
+renderSlotUI();
+
+[topSplit, botSplit, leftSplit, rightSplit].forEach(el => {
   el.addEventListener('input', () => {
-    document.getElementById('tolVal').textContent = bgTolerance.value;
     document.getElementById('topVal').textContent = topSplit.value + '%';
     document.getElementById('botVal').textContent = botSplit.value + '%';
     document.getElementById('leftVal').textContent = leftSplit.value + '%';
     document.getElementById('rightVal').textContent = rightSplit.value + '%';
-    if (rawImg) {
-      if (el === bgTolerance) processImage();
-      if (!isRecording) restartAnimation();
-    }
   });
 });
 
-[bgTheme, durationSel, promoText].forEach(el => {
-  el.addEventListener('change', () => { if (rawImg && !isRecording) restartAnimation(); });
+// English Voice Narrator (Web Speech API)
+function speakEnglish(text) {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = 0.95;
+    utter.pitch = 1.08;
+    const voices = window.speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Female') || v.name.includes('Google') || v.name.includes('Samantha'))) || voices.find(v => v.lang.includes('en'));
+    if (enVoice) utter.voice = enVoice;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+// Process uploaded images (up to 5)
+multiFiles.addEventListener('change', async e => {
+  const files = Array.from(e.target.files).slice(0, 5);
+  if (!files.length) return;
+
+  stepLabel.textContent = '⏳ ပုံများကို Background ဖျောက်ပြီး ပြင်ဆင်နေသည်...';
+  const loaded = [];
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    // Infer clean English title from filename if descriptive, else use default
+    let cleanTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+    if (/^(img|image|screenshot|watermarked|\d+)/i.test(cleanTitle) || cleanTitle.length < 4) {
+      cleanTitle = defaultNames[i] || `Lucky Fire Goat Design ${i + 1}`;
+    }
+
+    const processed = await processSingleImage(file);
+    loaded.push({
+      name: cleanTitle,
+      cleanCanvas: processed.canvas,
+      cropBounds: processed.bounds,
+      thumbUrl: processed.thumbUrl
+    });
+  }
+
+  envelopeItems = loaded;
+  renderSlotUI();
+  btnReplay.disabled = false;
+  btnExport.disabled = false;
+  restartAnimation();
 });
 
-fileInput.addEventListener('change', e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  document.getElementById('fileName').textContent = file.name;
-  document.getElementById('dropZone').classList.add('active');
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      rawImg = img;
-      processImage();
-      btnReplay.disabled = false;
-      btnExport.disabled = false;
-      restartAnimation();
+function processSingleImage(file) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1000;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const cctx = c.getContext('2d');
+        cctx.drawImage(img, 0, 0, w, h);
+
+        const imgData = cctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const tol = 36;
+        const visited = new Uint8Array(w * h);
+        const stack = [];
+
+        function isWhite(idx) {
+          return data[idx] >= 255 - tol && data[idx+1] >= 255 - tol && data[idx+2] >= 255 - tol;
+        }
+
+        for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x);
+        for (let y = 0; y < h; y++) stack.push(y * w, y * w + (w - 1));
+
+        while (stack.length > 0) {
+          const pos = stack.pop();
+          if (visited[pos]) continue;
+          visited[pos] = 1;
+          const pIdx = pos * 4;
+          if (isWhite(pIdx)) {
+            data[pIdx + 3] = 0;
+            const x = pos % w, y = (pos - x) / w;
+            if (x > 0 && !visited[pos - 1]) stack.push(pos - 1);
+            if (x < w - 1 && !visited[pos + 1]) stack.push(pos + 1);
+            if (y > 0 && !visited[pos - w]) stack.push(pos - w);
+            if (y < h - 1 && !visited[pos + w]) stack.push(pos + w);
+          }
+        }
+
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (data[(y * w + x) * 4 + 3] > 20) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        cctx.putImageData(imgData, 0, 0);
+        const bounds = (maxX > minX && maxY > minY) ? { x: minX, y: minY, w: maxX - minX, h: maxY - minY } : { x: 0, y: 0, w, h };
+        resolve({ canvas: c, bounds, thumbUrl: ev.target.result });
+      };
+      img.src = ev.target.result;
     };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-});
-
-// Flood-fill white outer background removal + auto bounding box detection
-function processImage() {
-  const maxDim = 1100;
-  const scale = Math.min(1, maxDim / Math.max(rawImg.width, rawImg.height));
-  const w = Math.round(rawImg.width * scale);
-  const h = Math.round(rawImg.height * scale);
-
-  cleanCanvas.width = w;
-  cleanCanvas.height = h;
-  cleanCtx.drawImage(rawImg, 0, 0, w, h);
-
-  const imgData = cleanCtx.getImageData(0, 0, w, h);
-  const data = imgData.data;
-  const tol = parseInt(bgTolerance.value, 10);
-  const visited = new Uint8Array(w * h);
-  const stack = [];
-
-  function isWhiteLike(idx) {
-    const r = data[idx], g = data[idx + 1], b = data[idx + 2];
-    return r >= 255 - tol && g >= 255 - tol && b >= 255 - tol;
-  }
-
-  // Seed edges
-  for (let x = 0; x < w; x++) {
-    stack.push(x, (h - 1) * w + x);
-  }
-  for (let y = 0; y < h; y++) {
-    stack.push(y * w, y * w + (w - 1));
-  }
-
-  while (stack.length > 0) {
-    const pos = stack.pop();
-    if (visited[pos]) continue;
-    visited[pos] = 1;
-    const pIdx = pos * 4;
-    if (isWhiteLike(pIdx)) {
-      data[pIdx + 3] = 0; // Transparent
-      const x = pos % w;
-      const y = (pos - x) / w;
-      if (x > 0 && !visited[pos - 1]) stack.push(pos - 1);
-      if (x < w - 1 && !visited[pos + 1]) stack.push(pos + 1);
-      if (y > 0 && !visited[pos - w]) stack.push(pos - w);
-      if (y < h - 1 && !visited[pos + w]) stack.push(pos + w);
-    }
-  }
-
-  // Find tight bounding box of the envelope template
-  let minX = w, minY = h, maxX = 0, maxY = 0;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const a = data[(y * w + x) * 4 + 3];
-      if (a > 20) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-
-  cleanCtx.putImageData(imgData, 0, 0);
-  if (maxX > minX && maxY > minY) {
-    cropBounds = { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
-  } else {
-    cropBounds = { x: 0, y: 0, w, h };
-  }
+    reader.readAsDataURL(file);
+  });
 }
-
-// Helper: Draw realistic animated scissors
-function drawScissors(x, y, angleRad, snipPhase) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angleRad);
-
-  // Drop shadow
-  ctx.shadowColor = 'rgba(0,0,0,0.45)';
-  ctx.shadowBlur = 18;
-  ctx.shadowOffsetX = 8;
-  ctx.shadowOffsetY = 12;
-
-  const openAngle = 0.22 + Math.sin(snipPhase * Math.PI * 2) * 0.18;
-
-  // Blade 1
-  ctx.save();
-  ctx.rotate(openAngle);
-  ctx.fillStyle = '#e2e8f0';
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(135, -10);
-  ctx.quadraticCurveTo(155, -2, 160, 4);
-  ctx.lineTo(0, 8);
-  ctx.closePath();
-  ctx.fill();
-  // Gold handle 1
-  ctx.strokeStyle = '#d97706';
-  ctx.lineWidth = 14;
-  ctx.beginPath();
-  ctx.ellipse(-48, 24, 34, 20, -0.2, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-
-  // Blade 2
-  ctx.save();
-  ctx.rotate(-openAngle);
-  ctx.fillStyle = '#cbd5e1';
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(135, 10);
-  ctx.quadraticCurveTo(155, 2, 160, -4);
-  ctx.lineTo(0, -8);
-  ctx.closePath();
-  ctx.fill();
-  // Gold handle 2
-  ctx.strokeStyle = '#f59e0b';
-  ctx.lineWidth = 14;
-  ctx.beginPath();
-  ctx.ellipse(-48, -24, 34, 20, 0.2, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-
-  // Center Pivot Screw
-  ctx.fillStyle = '#fbbf24';
-  ctx.beginPath();
-  ctx.arc(0, 0, 8, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.restore();
-}
-// Easing helper
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-// Draw Desk Background
 function drawBackground(theme) {
   const W = canvas.width, H = canvas.height;
   const grad = ctx.createRadialGradient(W/2, H/2, 120, W/2, H/2, H * 0.75);
@@ -430,243 +409,417 @@ function drawBackground(theme) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle decorative gold frame & text
   ctx.save();
   ctx.strokeStyle = (theme === 'cream' || theme === 'pink') ? 'rgba(180,83,9,0.25)' : 'rgba(251,191,36,0.28)';
   ctx.lineWidth = 4;
   ctx.strokeRect(42, 42, W - 84, H - 84);
-
-  ctx.fillStyle = (theme === 'cream' || theme === 'pink') ? '#991b1b' : '#fef3c7';
-  ctx.font = 'bold 42px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(promoText.value || 'DIY Red Envelope', W / 2, 130);
-
-  ctx.font = '600 26px system-ui, sans-serif';
-  ctx.globalAlpha = 0.75;
-  ctx.fillText('GBTK STUDIO • PRINT • CUT • FOLD', W / 2, H - 85);
   ctx.restore();
 }
 
-// Draw sliced region of cleanCanvas onto destination
-function drawSlice(sx, sy, sw, sh, dx, dy, dw, dh) {
-  if (sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0) return;
-  ctx.drawImage(cleanCanvas, sx, sy, sw, sh, dx, dy, dw, dh);
+// Draw 3D Clay Matte Vinyl Full-Color Letters
+function draw3DClayText(text, x, y, fontSize, palette) {
+  ctx.save();
+  ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const chars = Array.from(text);
+  const widths = chars.map(ch => ctx.measureText(ch).width);
+  const totalW = widths.reduce((a, b) => a + b, 0);
+  let curX = x - totalW / 2;
+
+  chars.forEach((ch, idx) => {
+    const cw = widths[idx];
+    const cx = curX + cw / 2;
+    const color = palette[idx % palette.length];
+
+    // 1. Deep 3D clay extrusion shadow layers
+    for (let d = 12; d >= 1; d--) {
+      ctx.fillStyle = color.shadow;
+      ctx.fillText(ch, cx + d * 0.5, y + d * 0.9);
+    }
+
+    // 2. Soft white clay border rim
+    ctx.lineWidth = Math.max(6, fontSize * 0.11);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineJoin = 'round';
+    ctx.strokeText(ch, cx, y);
+
+    // 3. Matte vinyl main body
+    ctx.fillStyle = color.fill;
+    ctx.fillText(ch, cx, y);
+
+    // 4. Glossy clay highlight top
+    ctx.fillStyle = 'rgba(255,255,255,0.38)';
+    ctx.fillText(ch, cx - 1, y - 3);
+
+    curX += cw;
+  });
+
+  ctx.restore();
 }
-function renderFrame(elapsedSec) {
-  const totalDur = parseFloat(durationSel.value);
-  const p = Math.min(1, elapsedSec / totalDur);
+
+// Wrap text into lines for Title Banner
+function drawWrappedTitle(text, centerX, startY, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '', lines = [];
+  ctx.font = '900 48px system-ui, sans-serif';
+  for (let w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+
+  lines.forEach((ln, i) => {
+    // Gold/Red bold pill badge behind text
+    const tw = ctx.measureText(ln).width;
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(centerX - tw/2 - 28, startY + i * lineHeight - 34, tw + 56, 64, 32);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#fef08a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ln, centerX, startY + i * lineHeight);
+    ctx.restore();
+  });
+}
+
+function drawScissors(x, y, angleRad, snipPhase) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angleRad);
+  ctx.shadowColor = 'rgba(0,0,0,0.45)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetX = 6;
+  ctx.shadowOffsetY = 10;
+
+  const openAngle = 0.22 + Math.sin(snipPhase * Math.PI * 2) * 0.18;
+
+  ctx.save();
+  ctx.rotate(openAngle);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(125, -9); ctx.quadraticCurveTo(145, -2, 150, 4); ctx.lineTo(0, 7);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#d97706'; ctx.lineWidth = 13;
+  ctx.beginPath(); ctx.ellipse(-44, 22, 30, 18, -0.2, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.rotate(-openAngle);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(125, 9); ctx.quadraticCurveTo(145, 2, 150, -4); ctx.lineTo(0, -7);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 13;
+  ctx.beginPath(); ctx.ellipse(-44, -22, 30, 18, 0.2, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function renderEnvelopeStage(item, localP, elapsedSec) {
   const W = canvas.width, H = canvas.height;
+  const targetH = 1220;
+  const scale = targetH / item.cropBounds.h;
+  const targetW = item.cropBounds.w * scale;
 
-  drawBackground(bgTheme.value);
-
-  // Target display size for flat template
-  const targetH = 1280;
-  const scale = targetH / cropBounds.h;
-  const targetW = cropBounds.w * scale;
-
-  // Split ratios
   const rTop = parseFloat(topSplit.value) / 100;
   const rBot = parseFloat(botSplit.value) / 100;
   const rLeft = parseFloat(leftSplit.value) / 100;
   const rRight = parseFloat(rightSplit.value) / 100;
 
-  // Center the main pocket body on screen
   const bodyCenterRatioY = (rTop + rBot) / 2;
   const baseX = (W - targetW) / 2;
-  const baseY = (H / 2) - (targetH * bodyCenterRatioY) + 40;
+  const baseY = (H / 2) - (targetH * bodyCenterRatioY) + 80;
 
-  // Animation Phases
-  let cutProg = Math.min(1, p / 0.34);
-  let tabFold = p < 0.34 ? 0 : easeInOutCubic(Math.min(1, (p - 0.34) / 0.16));
-  let botFold = p < 0.50 ? 0 : easeInOutCubic(Math.min(1, (p - 0.50) / 0.16));
-  let topFold = p < 0.66 ? 0 : easeInOutCubic(Math.min(1, (p - 0.66) / 0.14));
-  let coinProg = p < 0.80 ? 0 : easeInOutCubic(Math.min(1, (p - 0.80) / 0.12));
-  let heroScale = p < 0.90 ? 1 : 1 + easeInOutCubic((p - 0.90) / 0.10) * 0.08;
+  // Timeline inside each envelope:
+  // 0.00 - 0.16 : Title Intro & English Voice reads envelope name
+  // 0.16 - 0.56 : Slow, accurate contour cutting with scissors
+  // 0.56 - 0.70 : Left & Right tabs fold behind
+  // 0.70 - 0.82 : Bottom & Top flaps fold behind
+  // 0.82 - 1.00 : Gold coin drops in + finished showcase
 
-  // Update Status Bar UI
-  timeLabel.textContent = elapsedSec.toFixed(1) + 's / ' + totalDur + 's';
-  progressBar.style.width = (p * 100) + '%';
-  if (p < 0.34) stepLabel.textContent = '✂️ အဆင့် (၁): ကတ်ကြေးဖြင့် ဘေးသားများညှပ်နေသည်...';
-  else if (p < 0.50) stepLabel.textContent = '📐 အဆင့် (၂): ဘယ်/ညာ ကော်ကပ်သားများ အနောက်သို့ခေါက်နေသည်...';
-  else if (p < 0.66) stepLabel.textContent = '🧧 အဆင့် (၃): စာအိတ်အောက်ခြေ အနောက်သို့ခေါက်ပိတ်နေသည်...';
-  else if (p < 0.80) stepLabel.textContent = '✉️ အဆင့် (၄): အပေါ်အဖုံး အနောက်သို့ခေါက်ချနေသည်...';
-  else stepLabel.textContent = '🪙 အဆင့် (၅): မင်္ဂလာရွှေဒင်္ဂါးထည့်ပြီး ဆိတ်ရုပ်စာအိတ် ပြီးစီးပါပြီ!';
+  let cutProg = localP < 0.16 ? 0 : Math.min(1, (localP - 0.16) / 0.40);
+  let tabFold = localP < 0.56 ? 0 : easeInOutCubic(Math.min(1, (localP - 0.56) / 0.12));
+  let botFold = localP < 0.68 ? 0 : easeInOutCubic(Math.min(1, (localP - 0.68) / 0.10));
+  let topFold = localP < 0.78 ? 0 : easeInOutCubic(Math.min(1, (localP - 0.78) / 0.09));
+  let coinProg = localP < 0.87 ? 0 : easeInOutCubic(Math.min(1, (localP - 0.87) / 0.08));
+  let heroScale = localP < 0.92 ? 1 : 1 + easeInOutCubic((localP - 0.92) / 0.08) * 0.07;
 
   ctx.save();
   ctx.translate(W / 2, H / 2);
   ctx.scale(heroScale, heroScale);
   ctx.translate(-W / 2, -H / 2);
 
-  // Source coordinates in cleanCanvas
-  const sx0 = cropBounds.x;
-  const sy0 = cropBounds.y;
-  const swTotal = cropBounds.w;
-  const shTotal = cropBounds.h;
+  const sx0 = item.cropBounds.x, sy0 = item.cropBounds.y;
+  const swTotal = item.cropBounds.w, shTotal = item.cropBounds.h;
 
-  const sLeftW = swTotal * rLeft;
-  const sCenterW = swTotal * (rRight - rLeft);
-  const sRightW = swTotal * (1 - rRight);
+  const sLeftW = swTotal * rLeft, sCenterW = swTotal * (rRight - rLeft), sRightW = swTotal * (1 - rRight);
+  const sTopH = shTotal * rTop, sMidH = shTotal * (rBot - rTop), sBotH = shTotal * (1 - rBot);
 
-  const sTopH = shTotal * rTop;
-  const sMidH = shTotal * (rBot - rTop);
-  const sBotH = shTotal * (1 - rBot);
-
-  // Destination coordinates on 1080x1920 stage
-  const dLeftW = targetW * rLeft;
-  const dCenterW = targetW * (rRight - rLeft);
-  const dRightW = targetW * (1 - rRight);
-
-  const dTopH = targetH * rTop;
-  const dMidH = targetH * (rBot - rTop);
-  const dBotH = targetH * (1 - rBot);
+  const dLeftW = targetW * rLeft, dCenterW = targetW * (rRight - rLeft), dRightW = targetW * (1 - rRight);
+  const dTopH = targetH * rTop, dMidH = targetH * (rBot - rTop), dBotH = targetH * (1 - rBot);
 
   const cx = baseX + dLeftW;
   const cy = baseY + dTopH;
 
-  // === စာအိတ်အနောက်ဘက်သို့ ခေါက်ဝင်သွားမည့် အပိုင်းများကို အရင်ဆွဲပါမည် (ဆိတ်ရုပ်အနောက် ရောက်သွားစေရန်) ===
+  function slice(sx, sy, sw, sh, dx, dy, dw, dh) {
+    if (sw > 0 && sh > 0 && dw > 0 && dh > 0) {
+      ctx.drawImage(item.cleanCanvas, sx, sy, sw, sh, dx, dy, dw, dh);
+    }
+  }
 
-  // 1. Left Glue Tab (Folds BEHIND center body)
-  ctx.save();
-  ctx.translate(cx, cy);
-  const leftScaleX = Math.cos(tabFold * Math.PI);
-  ctx.scale(leftScaleX, 1);
+  // Left Tab
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(Math.cos(tabFold * Math.PI), 1);
   if (tabFold > 0.5) ctx.filter = 'brightness(0.85)';
-  drawSlice(sx0, sy0 + sTopH, sLeftW, sMidH, -dLeftW, 0, dLeftW, dMidH);
+  slice(sx0, sy0 + sTopH, sLeftW, sMidH, -dLeftW, 0, dLeftW, dMidH);
   ctx.restore();
 
-  // 2. Right Glue Tab (Folds BEHIND center body)
-  ctx.save();
-  ctx.translate(cx + dCenterW, cy);
-  const rightScaleX = Math.cos(tabFold * Math.PI);
-  ctx.scale(rightScaleX, 1);
+  // Right Tab
+  ctx.save(); ctx.translate(cx + dCenterW, cy); ctx.scale(Math.cos(tabFold * Math.PI), 1);
   if (tabFold > 0.5) ctx.filter = 'brightness(0.85)';
-  drawSlice(sx0 + sLeftW + sCenterW, sy0 + sTopH, sRightW, sMidH, 0, 0, dRightW, dMidH);
+  slice(sx0 + sLeftW + sCenterW, sy0 + sTopH, sRightW, sMidH, 0, 0, dRightW, dMidH);
   ctx.restore();
 
-  // 3. Bottom Flap (Folds BEHIND center body)
-  ctx.save();
-  ctx.translate(cx, cy + dMidH);
-  const botScaleY = Math.cos(botFold * Math.PI);
-  ctx.scale(1, botScaleY);
+  // Bottom Flap
+  ctx.save(); ctx.translate(cx, cy + dMidH); ctx.scale(1, Math.cos(botFold * Math.PI));
   if (botFold > 0.5) ctx.filter = 'brightness(0.9)';
-  drawSlice(sx0 + sLeftW, sy0 + sTopH + sMidH, sCenterW, sBotH, 0, 0, dCenterW, dBotH);
+  slice(sx0 + sLeftW, sy0 + sTopH + sMidH, sCenterW, sBotH, 0, 0, dCenterW, dBotH);
   ctx.restore();
 
-  // 4. Top Arch Flap (Folds BEHIND center body so Goat stays in front!)
-  ctx.save();
-  ctx.translate(cx, cy);
-  const topScaleY = Math.cos(topFold * Math.PI);
-  ctx.scale(1, topScaleY);
+  // Top Flap
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(1, Math.cos(topFold * Math.PI));
   if (topFold > 0.5) ctx.filter = 'brightness(0.92)';
-  drawSlice(sx0 + sLeftW, sy0, sCenterW, sTopH, 0, -dTopH, dCenterW, dTopH);
+  slice(sx0 + sLeftW, sy0, sCenterW, sTopH, 0, -dTopH, dCenterW, dTopH);
   ctx.restore();
 
-  // 5. Lucky Gold Coin sliding into pocket from the top behind the Goat front panel
+  // Gold Coin
   if (coinProg > 0) {
     ctx.save();
-    const coinY = cy - 110 + coinProg * 240;
-    ctx.translate(cx + dCenterW / 2, coinY);
-    
-    const cg = ctx.createRadialGradient(-15, -15, 5, 0, 0, 68);
-    cg.addColorStop(0, '#fef08a');
-    cg.addColorStop(0.6, '#f59e0b');
-    cg.addColorStop(1, '#b45309');
+    ctx.translate(cx + dCenterW / 2, cy - 100 + coinProg * 220);
+    const cg = ctx.createRadialGradient(-14, -14, 4, 0, 0, 62);
+    cg.addColorStop(0, '#fef08a'); cg.addColorStop(0.6, '#f59e0b'); cg.addColorStop(1, '#b45309');
     ctx.fillStyle = cg;
-    ctx.beginPath();
-    ctx.arc(0, 0, 68, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#fef3c7';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(-22, -22, 44, 44);
+    ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 4; ctx.strokeRect(-20, -20, 40, 40);
     ctx.restore();
   }
 
-  // 6. Center Front Body with Cute Goat (Drawn ON TOP so it is always visible!)
+  // Front Goat Body
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.45)';
-  ctx.shadowBlur = 32;
-  ctx.shadowOffsetY = 18;
-  drawSlice(sx0 + sLeftW, sy0 + sTopH, sCenterW, sMidH, cx, cy, dCenterW, dMidH);
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 16;
+  slice(sx0 + sLeftW, sy0 + sTopH, sCenterW, sMidH, cx, cy, dCenterW, dMidH);
   ctx.restore();
-    // 7. Animated Cutting Line & Scissors (0% - 34%)
-  if (cutProg < 1) {
-    const pad = 16;
+
+  // Precision Contour Cutting
+  if (localP >= 0.16 && cutProg < 1) {
+    const tabAngleOffset = 36;
+    const archCenterX = cx + dCenterW / 2;
     const pathPts = [
-      { x: baseX - pad, y: baseY + targetH + pad },
-      { x: baseX - pad, y: baseY + dTopH },
-      { x: cx, y: baseY - pad },
-      { x: cx + dCenterW, y: baseY - pad },
-      { x: baseX + targetW + pad, y: baseY + dTopH },
-      { x: baseX + targetW + pad, y: baseY + targetH + pad },
-      { x: baseX - pad, y: baseY + targetH + pad }
+      { x: cx, y: baseY + targetH },
+      { x: cx + dCenterW, y: baseY + targetH },
+      { x: cx + dCenterW, y: cy + dMidH },
+      { x: baseX + targetW, y: cy + dMidH - tabAngleOffset },
+      { x: baseX + targetW, y: cy + tabAngleOffset },
+      { x: cx + dCenterW, y: cy }
     ];
+    for (let s = 0; s <= 24; s++) {
+      const th = (s / 24) * Math.PI;
+      pathPts.push({ x: archCenterX + Math.cos(th) * (dCenterW / 2), y: cy - Math.sin(th) * dTopH });
+    }
+    pathPts.push(
+      { x: baseX, y: cy + tabAngleOffset },
+      { x: baseX, y: cy + dMidH - tabAngleOffset },
+      { x: cx, y: cy + dMidH },
+      { x: cx, y: baseY + targetH }
+    );
 
     let segLens = [], totalLen = 0;
     for (let i = 0; i < pathPts.length - 1; i++) {
-      const dx = pathPts[i+1].x - pathPts[i].x;
-      const dy = pathPts[i+1].y - pathPts[i].y;
-      const len = Math.hypot(dx, dy);
-      segLens.push(len);
-      totalLen += len;
+      const len = Math.hypot(pathPts[i+1].x - pathPts[i].x, pathPts[i+1].y - pathPts[i].y);
+      segLens.push(len); totalLen += len;
     }
 
     const curDist = cutProg * totalLen;
     let acc = 0, sxPos = pathPts[0].x, syPos = pathPts[0].y, sAng = 0;
 
     ctx.save();
-    ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = 5;
-    ctx.setLineDash([14, 10]);
-    ctx.beginPath();
-    ctx.moveTo(pathPts[0].x, pathPts[0].y);
-
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
+    ctx.beginPath(); ctx.moveTo(pathPts[0].x, pathPts[0].y);
     for (let i = 0; i < segLens.length; i++) {
       if (acc + segLens[i] <= curDist) {
-        ctx.lineTo(pathPts[i+1].x, pathPts[i+1].y);
-        acc += segLens[i];
+        ctx.lineTo(pathPts[i+1].x, pathPts[i+1].y); acc += segLens[i];
       } else {
         const rem = (curDist - acc) / segLens[i];
         sxPos = pathPts[i].x + (pathPts[i+1].x - pathPts[i].x) * rem;
         syPos = pathPts[i].y + (pathPts[i+1].y - pathPts[i].y) * rem;
         sAng = Math.atan2(pathPts[i+1].y - pathPts[i].y, pathPts[i+1].x - pathPts[i].x);
-        ctx.lineTo(sxPos, syPos);
-        break;
+        ctx.lineTo(sxPos, syPos); break;
       }
     }
-    ctx.stroke();
-    ctx.restore();
-
-    drawScissors(sxPos, syPos, sAng, elapsedSec * 4.5);
+    ctx.stroke(); ctx.restore();
+    drawScissors(sxPos, syPos, sAng, elapsedSec * 3.2);
   }
+  ctx.restore();
 
-  // 8. Final Gold Sparkles on completed Goat envelope
-  if (p > 0.88) {
-    const spAlpha = Math.sin(((p - 0.88) / 0.12) * Math.PI);
+  // Envelope English Name Caption Banner at Top
+  drawWrappedTitle(item.name, W / 2, 145, W - 140, 74);
+}
+
+// Final Outro Screen: Full-Color 3D Clay "GBTK STUDIO" Promo
+function renderOutroScene(outroP) {
+  const W = canvas.width, H = canvas.height;
+
+  // Festive radial crimson & gold studio backdrop
+  const grad = ctx.createRadialGradient(W/2, H/2, 80, W/2, H/2, H * 0.75);
+  grad.addColorStop(0, '#dc2626');
+  grad.addColorStop(0.6, '#7f1d1d');
+  grad.addColorStop(1, '#1e1b4b');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Decorative gold border
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(48, 48, W - 96, H - 96);
+
+  // Miniature fan showcase of all uploaded envelopes at top
+  const count = envelopeItems.length;
+  const fanCenterY = 620;
+  envelopeItems.forEach((it, idx) => {
+    const offset = idx - (count - 1) / 2;
     ctx.save();
-    ctx.fillStyle = `rgba(254, 240, 138, ${spAlpha})`;
-    const stars = [
-      [cx + 60, cy + 120, 22], [cx + dCenterW - 70, cy + 280, 28],
-      [cx + 90, cy + dMidH - 140, 24], [cx + dCenterW - 80, cy + dMidH - 90, 18]
-    ];
-    stars.forEach(([x, y, r]) => {
-      ctx.beginPath();
-      ctx.arc(x, y, r * 0.35, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    ctx.translate(W / 2 + offset * 135, fanCenterY + Math.abs(offset) * 18);
+    ctx.rotate(offset * 0.14);
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 24;
+    const b = it.cropBounds;
+    const rLeft = parseFloat(leftSplit.value) / 100;
+    const rRight = parseFloat(rightSplit.value) / 100;
+    const rTop = parseFloat(topSplit.value) / 100;
+    const rBot = parseFloat(botSplit.value) / 100;
+    ctx.drawImage(
+      it.cleanCanvas,
+      b.x + b.w * rLeft, b.y + b.h * rTop, b.w * (rRight - rLeft), b.h * (rBot - rTop),
+      -115, -180, 230, 360
+    );
     ctx.restore();
-  }
+  });
 
+  // Full-Color 3D Clay Matte Vinyl Palette
+  const clayPalette = [
+    { fill: '#ef4444', shadow: '#7f1d1d' }, // Cherry Red
+    { fill: '#f59e0b', shadow: '#78350f' }, // Warm Gold
+    { fill: '#10b981', shadow: '#064e3b' }, // Jade Green
+    { fill: '#3b82f6', shadow: '#1e3a8a' }, // Sky Blue
+    { fill: '#ec4899', shadow: '#831843' }, // Blossom Pink
+    { fill: '#8b5cf6', shadow: '#4c1d95' }  // Royal Violet
+  ];
+
+  const bounce = Math.min(1, outroP * 2.5);
+  const scalePop = 0.85 + easeInOutCubic(bounce) * 0.15;
+
+  ctx.save();
+  ctx.translate(W / 2, 1080);
+  ctx.scale(scalePop, scalePop);
+  draw3DClayText('GBTK STUDIO', 0, 0, 108, clayPalette);
+  ctx.restore();
+
+  // Subtitle & Purchase Callout
+  ctx.save();
+  ctx.fillStyle = '#fef08a';
+  ctx.font = '800 44px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(outroSub.value || 'Available Now at GBTK STUDIO', W / 2, 1230);
+
+  // Pill CTA Button
+  ctx.fillStyle = '#f59e0b';
+  ctx.beginPath();
+  ctx.roundRect(W / 2 - 340, 1310, 680, 96, 48);
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#450a0a';
+  ctx.font = '900 40px system-ui, sans-serif';
+  ctx.fillText('🛒 Shop Printable DIY Set Now!', W / 2, 1368);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.font = '600 30px system-ui, sans-serif';
+  ctx.fillText('GBTK STUDIO မှာ ဝယ်ယူရရှိနိုင်ပါပြီ 🧧✨', W / 2, 1480);
   ctx.restore();
 }
 
+function renderMasterTimeline(elapsedSec) {
+  const count = envelopeItems.length;
+  const itemDur = parseFloat(perItemSec.value);
+  const outroDur = 4.5;
+  const totalDur = count * itemDur + outroDur;
+  const p = Math.min(1, elapsedSec / totalDur);
+
+  timeLabel.textContent = elapsedSec.toFixed(1) + 's / ' + totalDur.toFixed(1) + 's';
+  progressBar.style.width = (p * 100) + '%';
+
+  if (elapsedSec < count * itemDur) {
+    const idx = Math.floor(elapsedSec / itemDur);
+    const localP = (elapsedSec - idx * itemDur) / itemDur;
+    const item = envelopeItems[idx];
+
+    // Speak English name once at start of each envelope
+    if (idx !== lastSpokenIndex) {
+      lastSpokenIndex = idx;
+      speakEnglish(item.name);
+    }
+
+    stepLabel.textContent = `🧧 (${idx + 1}/${count}) ${item.name}`;
+    drawBackground(bgTheme.value);
+    renderEnvelopeStage(item, localP, elapsedSec);
+
+    // Bottom progress indicator dots
+    const W = canvas.width, H = canvas.height;
+    for (let d = 0; d < count; d++) {
+      ctx.fillStyle = d === idx ? '#fbbf24' : 'rgba(255,255,255,0.3)';
+      ctx.beginPath();
+      ctx.arc(W / 2 + (d - (count - 1) / 2) * 36, H - 75, d === idx ? 11 : 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    if (!outroSpoken) {
+      outroSpoken = true;
+      speakEnglish('Get the complete printable set now at G B T K Studio!');
+    }
+    const outroP = Math.min(1, (elapsedSec - count * itemDur) / outroDur);
+    stepLabel.textContent = '✨ GBTK STUDIO 3D Clay Outro ပြသနေသည်...';
+    renderOutroScene(outroP);
+  }
+}
+
 function restartAnimation() {
+  if (!envelopeItems.length) return;
   if (animId) cancelAnimationFrame(animId);
+  lastSpokenIndex = -1;
+  outroSpoken = false;
   startTime = performance.now();
-  const totalDur = parseFloat(durationSel.value);
+
+  const totalDur = envelopeItems.length * parseFloat(perItemSec.value) + 4.5;
 
   function loop(now) {
     const elapsed = (now - startTime) / 1000;
-    renderFrame(elapsed);
+    renderMasterTimeline(elapsed);
     if (elapsed < totalDur) {
       animId = requestAnimationFrame(loop);
     } else if (isRecording) {
@@ -677,25 +830,20 @@ function restartAnimation() {
 }
 
 btnReplay.addEventListener('click', () => {
-  if (!isRecording && rawImg) restartAnimation();
+  if (!isRecording && envelopeItems.length) restartAnimation();
 });
 
 btnExport.addEventListener('click', () => {
-  if (!rawImg || isRecording) return;
+  if (!envelopeItems.length || isRecording) return;
 
   const stream = canvas.captureStream(30);
-  const mimeTypes = [
-    'video/mp4;codecs=avc1',
-    'video/webm;codecs=vp9',
-    'video/webm;codecs=vp8',
-    'video/webm'
-  ];
+  const mimeTypes = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'];
   const supportedType = mimeTypes.find(t => MediaRecorder.isTypeSupported(t)) || '';
 
   try {
     mediaRecorder = supportedType ? new MediaRecorder(stream, { mimeType: supportedType, videoBitsPerSecond: 6000000 }) : new MediaRecorder(stream);
   } catch (err) {
-    alert('သင့် Browser တွင် Video Export မရနိုင်ပါ။ Chrome ဖြင့်ဖွင့်သုံးပေးပါ။');
+    alert('Chrome Browser ဖြင့် ဖွင့်သုံးပေးပါ။');
     return;
   }
 
@@ -703,7 +851,7 @@ btnExport.addEventListener('click', () => {
   isRecording = true;
   btnExport.disabled = true;
   btnReplay.disabled = true;
-  btnExport.textContent = '⏳ Video ထုတ်နေပါသည်... ခဏစောင့်ပါ';
+  btnExport.textContent = '⏳ 5-Pack Video ထုတ်နေပါသည်...';
 
   mediaRecorder.ondataavailable = e => {
     if (e.data && e.data.size > 0) recordedChunks.push(e.data);
@@ -715,7 +863,7 @@ btnExport.addEventListener('click', () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `GBTK-DIY-Hongbao-2027.${isMp4 ? 'mp4' : 'webm'}`;
+    a.download = `GBTK-STUDIO-5Pack-Hongbao.${isMp4 ? 'mp4' : 'webm'}`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -724,8 +872,8 @@ btnExport.addEventListener('click', () => {
     isRecording = false;
     btnExport.disabled = false;
     btnReplay.disabled = false;
-    btnExport.textContent = '🎬 HD Video ထုတ်မည် (Download Video)';
-    stepLabel.textContent = '✅ Video Download ဆွဲပြီးပါပြီ!';
+    btnExport.textContent = '🎬 5-Pack HD Video ထုတ်မည် (Download)';
+    stepLabel.textContent = '✅ 5-Pack Video Download ပြီးစီးပါပြီ!';
   };
 
   mediaRecorder.start();
