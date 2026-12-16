@@ -2,129 +2,168 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image Text Editor (OCR + Canvas)</title>
-    <!-- Tesseract.js for Client-side OCR -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Touch Image & Text Editor</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { margin: 0; padding: 20px; background: #121212; color: #ffffff; display: flex; flex-direction: column; align-items: center; }
-        h2 { margin-bottom: 10px; color: #4facfe; }
-        .container { display: flex; flex-wrap: wrap; gap: 20px; width: 100%; max-width: 1300px; margin-top: 15px; }
-        
-        /* Left Side: Canvas Workspace */
-        .canvas-area { flex: 2; min-width: 350px; background: #1e1e1e; padding: 15px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #333; overflow: auto; }
-        canvas { max-width: 100%; height: auto; border: 1px dashed #555; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-        
-        /* Right Side: Controls & Editor */
-        .controls-area { flex: 1; min-width: 300px; background: #1e1e1e; padding: 20px; border-radius: 10px; border: 1px solid #333; display: flex; flex-direction: column; gap: 15px; }
-        .control-group { display: flex; flex-direction: column; gap: 6px; }
-        label { font-size: 13px; color: #aaa; font-weight: 600; }
-        input[type="text"], select, input[type="number"] { padding: 10px; border-radius: 6px; border: 1px solid #444; background: #2a2a2a; color: #fff; font-size: 14px; }
-        input[type="color"] { width: 100%; height: 40px; border: none; border-radius: 6px; cursor: pointer; background: none; }
-        .row { display: flex; gap: 10px; }
+        body { margin: 0; padding: 12px; background: #121212; color: #ffffff; display: flex; flex-direction: column; align-items: center; }
+        h3 { margin: 5px 0 8px 0; color: #4facfe; font-size: 18px; }
+        #status { font-size: 13px; color: #00f2fe; text-align: center; margin-bottom: 10px; min-height: 20px; padding: 0 10px; }
+
+        /* Mode Switcher Tabs */
+        .mode-bar { display: flex; gap: 8px; width: 100%; max-width: 600px; margin-bottom: 10px; }
+        .mode-btn { flex: 1; padding: 10px; border: 1px solid #444; background: #222; color: #ccc; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; text-align: center; }
+        .mode-btn.active { background: #4facfe; color: #000; border-color: #4facfe; }
+
+        /* Canvas Workspace */
+        .canvas-area { width: 100%; max-width: 600px; background: #1e1e1e; padding: 8px; border-radius: 10px; display: flex; justify-content: center; align-items: center; border: 1px solid #333; margin-bottom: 15px; }
+        canvas { max-width: 100%; height: auto; border: 1px dashed #666; touch-action: none; /* Prevents page scrolling while dragging on canvas */ }
+
+        /* Controls Panel */
+        .controls-area { width: 100%; max-width: 600px; background: #1e1e1e; padding: 15px; border-radius: 10px; border: 1px solid #333; display: flex; flex-direction: column; gap: 12px; }
+        .control-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 12px; color: #aaa; font-weight: 600; }
+        input[type="text"], select, input[type="number"] { padding: 10px; border-radius: 6px; border: 1px solid #444; background: #2a2a2a; color: #fff; font-size: 14px; width: 100%; }
+        input[type="color"] { width: 100%; height: 38px; border: none; border-radius: 6px; cursor: pointer; background: none; }
+        .row { display: flex; gap: 8px; }
         .row > div { flex: 1; }
-        
-        button { padding: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 14px; }
-        .btn-primary { background: linear-gradient(45deg, #4facfe, #00f2fe); color: #000; }
-        .btn-primary:hover { opacity: 0.9; }
+
+        button { padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
         .btn-success { background: #28a745; color: #fff; }
-        .btn-success:hover { background: #218838; }
-        .btn-toggle { background: #333; color: #fff; border: 1px solid #555; }
+        .btn-danger { background: #dc3545; color: #fff; padding: 8px 12px; font-size: 12px; }
+        .btn-primary { background: #4facfe; color: #000; }
+        .btn-toggle { background: #333; color: #fff; border: 1px solid #555; flex: 1; }
         .btn-toggle.active { background: #4facfe; color: #000; border-color: #4facfe; }
-        
-        #status { font-size: 14px; color: #00f2fe; text-align: center; min-height: 20px; }
-        .hidden { display: none; }
-        .file-upload { border: 2px dashed #4facfe; padding: 15px; text-align: center; border-radius: 8px; cursor: pointer; background: rgba(79, 172, 254, 0.05); }
-        .file-upload:hover { background: rgba(79, 172, 254, 0.15); }
+
+        .file-upload { border: 2px dashed #4facfe; padding: 14px; text-align: center; border-radius: 8px; cursor: pointer; background: rgba(79, 172, 254, 0.08); font-size: 14px; font-weight: bold; color: #4facfe; }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
-    <h2>✨ Smart Image Text Editor</h2>
+    <h3>✨ Smart Touch Image & Text Editor</h3>
     <div id="status">ပုံတစ်ပုံ Upload တင်ပြီး စတင်ပါ။</div>
 
-    <div class="container">
-        <!-- Canvas Display -->
-        <div class="canvas-area">
-            <canvas id="editorCanvas"></canvas>
-        </div>
+    <!-- Mode Selection -->
+    <div class="mode-bar">
+        <div id="modeTextBtn" class="mode-btn active" onclick="setMode('text')">🔤 စာသား Select ဆွဲရန်</div>
+        <div id="modeImageBtn" class="mode-btn" onclick="setMode('image')">🖼️ ပုံ Select ဆွဲရန်</div>
+    </div>
 
-        <!-- Control Panel -->
-        <div class="controls-area">
-            <label class="file-upload">
-                📁 Image ရွေးချယ်ရန် နှိပ်ပါ (PNG, JPG)
-                <input type="file" id="imageInput" accept="image/*" class="hidden">
-            </label>
+    <!-- Canvas Area -->
+    <div class="canvas-area">
+        <canvas id="editorCanvas"></canvas>
+    </div>
 
+    <!-- Controls Panel -->
+    <div class="controls-area">
+        <label class="file-upload">
+            📁 ပင်မ Image ရွေးချယ်ရန် နှိပ်ပါ (PNG, JPG)
+            <input type="file" id="imageInput" accept="image/*" class="hidden">
+        </label>
+
+        <div class="row">
             <div class="control-group">
-                <label>OCR ဘာသာစကား ရွေးချယ်ရန်</label>
+                <label>OCR ဘာသာစကား</label>
                 <select id="langSelect">
                     <option value="eng">English (အင်္ဂလိပ်)</option>
                     <option value="mya">Myanmar (မြန်မာ)</option>
                     <option value="eng+mya">English + Myanmar</option>
                 </select>
             </div>
+            <div class="control-group" style="justify-content: flex-end;">
+                <button type="button" id="undoBtn" class="btn-danger" disabled>↩️ နောက်ဆုံးပြင်ဆင်မှုဖျက်ရန်</button>
+            </div>
+        </div>
 
-            <hr style="border-color: #333; width: 100%;">
+        <hr style="border-color: #333; width: 100%; margin: 2px 0;">
 
-            <!-- Selected Text Editor -->
-            <div id="editorPanel" style="opacity: 0.4; pointer-events: none; display: flex; flex-direction: column; gap: 12px;">
+        <!-- TEXT EDITOR PANEL -->
+        <div id="textEditorPanel" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="control-group">
+                <label>ရွေးချယ်ထားသော စာသား (Edit Text)</label>
+                <input type="text" id="textInput" placeholder="စာသားအသစ် ရိုက်ထည့်ပါ">
+            </div>
+
+            <div class="row">
                 <div class="control-group">
-                    <label>ရွေးချယ်ထားသော စာသား (Edit Text)</label>
-                    <input type="text" id="textInput" placeholder="ပုံပေါ်က စာသားကို Click နှိပ်ရွေးပါ">
+                    <label>Font Style</label>
+                    <select id="fontFamily">
+                        <option value="Arial">Arial (Sans-serif)</option>
+                        <option value="'Times New Roman'">Times New Roman</option>
+                        <option value="Georgia">Georgia (Serif)</option>
+                        <option value="Impact">Impact (Bold Display)</option>
+                        <option value="'Courier New'">Courier New</option>
+                    </select>
                 </div>
-
-                <div class="row">
-                    <div class="control-group">
-                        <label>Font Style</label>
-                        <select id="fontFamily">
-                            <option value="Arial">Arial (Sans-serif)</option>
-                            <option value="'Times New Roman'">Times New Roman (Serif)</option>
-                            <option value="'Courier New'">Courier New (Monospace)</option>
-                            <option value="Georgia">Georgia</option>
-                            <option value="Verdana">Verdana</option>
-                            <option value="Impact">Impact</option>
-                        </select>
-                    </div>
-                    <div class="control-group">
-                        <label>Font Size (px)</label>
-                        <input type="number" id="fontSize" value="24">
-                    </div>
-                </div>
-
-                <div class="row">
-                    <button type="button" id="boldBtn" class="btn-toggle"><b>B</b> Bold</button>
-                    <button type="button" id="italicBtn" class="btn-toggle"><i>I</i> Italic</button>
-                </div>
-
-                <div class="row">
-                    <div class="control-group">
-                        <label>စာလုံးအရောင် (Text Color)</label>
-                        <input type="color" id="textColor" value="#000000">
-                    </div>
-                    <div class="control-group">
-                        <label>နောက်ခံအရောင် (BG Mask)</label>
-                        <input type="color" id="bgColor" value="#ffffff">
-                    </div>
+                <div class="control-group">
+                    <label>Font Size (px)</label>
+                    <input type="number" id="fontSize" value="24">
                 </div>
             </div>
 
-            <hr style="border-color: #333; width: 100%;">
+            <div class="row">
+                <button type="button" id="boldBtn" class="btn-toggle"><b>B</b> Bold</button>
+                <button type="button" id="italicBtn" class="btn-toggle"><i>I</i> Italic</button>
+            </div>
 
-            <button id="downloadBtn" class="btn-success" disabled>⬇️ PNG အဖြစ် Download လုပ်မည်</button>
+            <div class="row">
+                <div class="control-group">
+                    <label>စာလုံးအရောင်</label>
+                    <input type="color" id="textColor" value="#000000">
+                </div>
+                <div class="control-group">
+                    <label>နောက်ခံဖုံးအုပ်မည့်အရောင်</label>
+                    <input type="color" id="bgColor" value="#ffffff">
+                </div>
+            </div>
         </div>
+
+        <!-- SUB-IMAGE EDITOR PANEL -->
+        <div id="imageEditorPanel" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+            <label class="file-upload" style="border-color: #00f2fe; color: #00f2fe;">
+                📷 Select မှတ်ထားသော နေရာတွင် ထည့်မည့် ပုံအသစ်ရွေးပါ
+                <input type="file" id="subImageInput" accept="image/*" class="hidden">
+            </label>
+            <div class="row">
+                <div class="control-group">
+                    <label>ပုံအံဝင်ခွင်ကျပုံစံ (Fit Mode)</label>
+                    <select id="imgFitMode">
+                        <option value="cover">Cover (ဘောင်အပြည့်ဖြည့်မည်)</option>
+                        <option value="stretch">Stretch (အတိအကျဆွဲဆန့်မည်)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>ထောင့်အဝိုင်း (Border Radius)</label>
+                    <input type="number" id="imgRadius" value="0" min="0" max="200">
+                </div>
+            </div>
+        </div>
+
+        <button id="downloadBtn" class="btn-success" disabled>⬇️ PNG အဖြစ် Download လုပ်မည်</button>
     </div>
 
     <script>
-        const imageInput = document.getElementById('imageInput');
-        const langSelect = document.getElementById('langSelect');
         const canvas = document.getElementById('editorCanvas');
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         const statusEl = document.getElementById('status');
-        
-        // Editor UI Elements
-        const editorPanel = document.getElementById('editorPanel');
+
+        let baseImage = null;
+        let currentMode = 'text'; // 'text' or 'image'
+        let editItems = []; // Stores both edited text blocks and replaced sub-images
+        let selectedIndex = -1;
+
+        // Drag Selection State
+        let isDragging = false;
+        let startX = 0, startY = 0, currentX = 0, currentY = 0;
+
+        // UI Elements
+        const imageInput = document.getElementById('imageInput');
+        const subImageInput = document.getElementById('subImageInput');
+        const langSelect = document.getElementById('langSelect');
+        const textEditorPanel = document.getElementById('textEditorPanel');
+        const imageEditorPanel = document.getElementById('imageEditorPanel');
         const textInput = document.getElementById('textInput');
         const fontFamily = document.getElementById('fontFamily');
         const fontSize = document.getElementById('fontSize');
@@ -132,108 +171,197 @@
         const italicBtn = document.getElementById('italicBtn');
         const textColor = document.getElementById('textColor');
         const bgColor = document.getElementById('bgColor');
+        const imgFitMode = document.getElementById('imgFitMode');
+        const imgRadius = document.getElementById('imgRadius');
         const downloadBtn = document.getElementById('downloadBtn');
+        const undoBtn = document.getElementById('undoBtn');
 
-        let originalImage = null;
-        let textBlocks = [];
-        let selectedIndex = -1;
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('modeTextBtn').classList.toggle('active', mode === 'text');
+            document.getElementById('modeImageBtn').classList.toggle('active', mode === 'image');
+            statusEl.innerText = mode === 'text' 
+                ? "✍️ ပြင်ချင်သော စာသားပေါ်တွင် လက်ဖြင့် ဖိဆွဲပြီး Select ပေးပါ။" 
+                : "🖼️ အစားထိုးချင်သော ပုံနေရာပေါ်တွင် လက်ဖြင့် ဖိဆွဲပြီး Select ပေးပါ။";
+        }
 
-        // 1. Handle Image Upload
+        // 1. Load Main Image
         imageInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = (event) => {
-                originalImage = new Image();
-                originalImage.onload = () => {
-                    canvas.width = originalImage.width;
-                    canvas.height = originalImage.height;
-                    ctx.drawImage(originalImage, 0, 0);
-                    runOCR(event.target.result);
+                baseImage = new Image();
+                baseImage.onload = () => {
+                    canvas.width = baseImage.width;
+                    canvas.height = baseImage.height;
+                    editItems = [];
+                    selectedIndex = -1;
+                    downloadBtn.disabled = false;
+                    renderCanvas(true);
+                    statusEl.innerText = "✅ ပုံတင်ပြီးပါပြီ။ ပြင်လိုသော စာသား (သို့) ပုံပေါ်တွင် လက်ဖြင့်ဖိဆွဲပြီး Select ပေးပါ။";
                 };
-                originalImage.src = event.target.result;
+                baseImage.src = event.target.result;
             };
             reader.readAsDataURL(file);
         });
 
-        // 2. Run OCR to detect text & bounding boxes
-        async function runOCR(imageSrc) {
-            statusEl.innerText = "⏳ ပုံပေါ်မှ စာသားများကို ရှာဖွေနေပါသည် (ခဏစောင့်ပါ)...";
-            textBlocks = [];
-            selectedIndex = -1;
-            downloadBtn.disabled = true;
+        // 2. Get Accurate Coordinates for Touch & Mouse
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
 
-            try {
-                const lang = langSelect.value;
-                const result = await Tesseract.recognize(imageSrc, lang);
-                
-                // Extract line-level or word-level data (Using lines for cleaner sentence editing)
-                const lines = result.data.lines;
-                
-                lines.forEach(line => {
-                    const text = line.text.trim();
-                    if (text.length > 0) {
-                        const bbox = line.bbox;
-                        const colors = detectColors(bbox);
-                        const estimatedFontSize = Math.round((bbox.y1 - bbox.y0) * 0.85);
+        // 3. Touch / Mouse Drag Events on Canvas
+        function handleStart(e) {
+            if (!baseImage) return;
+            const pos = getPointerPos(e);
 
-                        textBlocks.push({
-                            originalText: text,
-                            text: text,
-                            x: bbox.x0,
-                            y: bbox.y0,
-                            w: bbox.x1 - bbox.x0,
-                            h: bbox.y1 - bbox.y0,
-                            fontSize: estimatedFontSize > 8 ? estimatedFontSize : 16,
-                            fontFamily: 'Arial',
-                            bold: false,
-                            italic: false,
-                            textColor: colors.fg,
-                            bgColor: colors.bg,
-                            edited: false
-                        });
-                    }
-                });
+            // Check if user tapped an existing edited item first
+            const existingIdx = editItems.findIndex(item => 
+                pos.x >= item.x && pos.x <= item.x + item.w &&
+                pos.y >= item.y && pos.y <= item.y + item.h
+            );
 
-                statusEl.innerText = `✅ စာသားအစုအဝေး (${textBlocks.length}) ခု တွေ့ရှိပါသည်။ ပြင်လိုသော စာသားကို Click နှိပ်ပါ။`;
-                downloadBtn.disabled = false;
+            if (existingIdx !== -1) {
+                selectedIndex = existingIdx;
+                openEditorForItem(editItems[selectedIndex]);
                 renderCanvas(true);
-            } catch (err) {
-                console.error(err);
-                statusEl.innerText = "❌ စာသားဖတ်ရှုရာတွင် အမှားအယွင်း ဖြစ်ပေါ်ပါသည်။";
+                return;
+            }
+
+            // Otherwise start dragging a new selection box
+            isDragging = true;
+            startX = pos.x;
+            startY = pos.y;
+            currentX = pos.x;
+            currentY = pos.y;
+        }
+
+        function handleMove(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            const pos = getPointerPos(e);
+            currentX = pos.x;
+            currentY = pos.y;
+            renderCanvas(true);
+        }
+
+        async function handleEnd() {
+            if (!isDragging) return;
+            isDragging = false;
+
+            const x = Math.min(startX, currentX);
+            const y = Math.min(startY, currentY);
+            const w = Math.abs(currentX - startX);
+            const h = Math.abs(currentY - startY);
+
+            // Ignore accidental tiny taps
+            if (w < 10 || h < 10) {
+                renderCanvas(true);
+                return;
+            }
+
+            if (currentMode === 'text') {
+                await createTextSelection(x, y, w, h);
+            } else {
+                createImageSelection(x, y, w, h);
             }
         }
 
-        // 3. Auto-detect Background & Text Colors from image pixels
-        function detectColors(bbox) {
-            const pad = 2;
-            const x = Math.max(0, bbox.x0 - pad);
-            const y = Math.max(0, bbox.y0 - pad);
-            const w = Math.min(canvas.width - x, (bbox.x1 - bbox.x0) + pad * 2);
-            const h = Math.min(canvas.height - y, (bbox.y1 - bbox.y0) + pad * 2);
+        canvas.addEventListener('mousedown', handleStart);
+        canvas.addEventListener('mousemove', handleMove);
+        window.addEventListener('mouseup', handleEnd);
 
-            const imgData = ctx.getImageData(x, y, w, h).data;
+        canvas.addEventListener('touchstart', handleStart, { passive: false });
+        canvas.addEventListener('touchmove', handleMove, { passive: false });
+        window.addEventListener('touchend', handleEnd);
+
+        // 4. Create Text Selection & Run OCR on Cropped Region
+        async function createTextSelection(x, y, w, h) {
+            statusEl.innerText = "⏳ ရွေးချယ်ထားသော စာသားကို ဖတ်ရှုနေပါသည်...";
+
+            // Crop the selected area onto a temporary canvas for fast, accurate OCR
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = w;
+            tempCanvas.height = h;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.drawImage(baseImage, x, y, w, h, 0, 0, w, h);
+
+            const colors = detectColors(tempCtx, w, h);
+            let detectedText = "";
+
+            try {
+                const result = await Tesseract.recognize(tempCanvas.toDataURL(), langSelect.value);
+                detectedText = result.data.text.trim().replace(/\n/g, ' ');
+            } catch (err) {
+                console.error(err);
+            }
+
+            const newItem = {
+                type: 'text',
+                x, y, w, h,
+                text: detectedText || "Text Here",
+                fontSize: Math.max(14, Math.round(h * 0.75)),
+                fontFamily: 'Arial',
+                bold: true,
+                italic: false,
+                textColor: colors.fg,
+                bgColor: colors.bg
+            };
+
+            editItems.push(newItem);
+            selectedIndex = editItems.length - 1;
+            undoBtn.disabled = false;
+            openEditorForItem(newItem);
+            renderCanvas(true);
+            statusEl.innerText = "✅ စာသားကို အောက်ပါအကွက်တွင် စိတ်ကြိုက်ပြင်ဆင်နိုင်ပါပြီ။";
+        }
+
+        // 5. Create Image Selection Slot
+        function createImageSelection(x, y, w, h) {
+            const newItem = {
+                type: 'image',
+                x, y, w, h,
+                imgObj: null,
+                fitMode: 'cover',
+                radius: 0
+            };
+
+            editItems.push(newItem);
+            selectedIndex = editItems.length - 1;
+            undoBtn.disabled = false;
+            openEditorForItem(newItem);
+            renderCanvas(true);
+            statusEl.innerText = "✅ ပုံနေရာ Select မှတ်ပြီးပါပြီ။ အောက်ပါခလုတ်မှ ပုံအသစ်ရွေးထည့်ပါ။";
+        }
+
+        // 6. Auto Detect Colors inside Selection
+        function detectColors(ctxArea, w, h) {
+            const imgData = ctxArea.getImageData(0, 0, w, h).data;
             const colorCounts = {};
             let maxCount = 0;
             let bgRgb = [255, 255, 255];
 
-            // Sample border pixels for background color
-            for (let i = 0; i < imgData.length; i += 16) {
-                // Quantize colors slightly to group similar shades
+            for (let i = 0; i < imgData.length; i += 8) {
                 const r = Math.round(imgData[i] / 10) * 10;
                 const g = Math.round(imgData[i+1] / 10) * 10;
                 const b = Math.round(imgData[i+2] / 10) * 10;
                 const key = `${r},${g},${b}`;
                 colorCounts[key] = (colorCounts[key] || 0) + 1;
-
                 if (colorCounts[key] > maxCount) {
                     maxCount = colorCounts[key];
                     bgRgb = [imgData[i], imgData[i+1], imgData[i+2]];
                 }
             }
 
-            // Find the pixel with the highest contrast against the background for text color
             let maxDiff = 0;
             let fgRgb = [0, 0, 0];
             for (let i = 0; i < imgData.length; i += 8) {
@@ -245,125 +373,196 @@
                 }
             }
 
-            return {
-                bg: rgbToHex(bgRgb[0], bgRgb[1], bgRgb[2]),
-                fg: rgbToHex(fgRgb[0], fgRgb[1], fgRgb[2])
-            };
+            const toHex = (r, g, b) => "#" + [r, g, b].map(v => Math.min(255, Math.max(0, v)).toString(16).padStart(2, '0')).join('');
+            return { bg: toHex(...bgRgb), fg: toHex(...fgRgb) };
         }
 
-        function rgbToHex(r, g, b) {
-            return "#" + [r, g, b].map(x => Math.min(255, Math.max(0, x)).toString(16).padStart(2, '0')).join('');
+        // 7. Show Appropriate Editor Panel
+        function openEditorForItem(item) {
+            if (item.type === 'text') {
+                textEditorPanel.classList.remove('hidden');
+                imageEditorPanel.classList.add('hidden');
+                textInput.value = item.text;
+                fontFamily.value = item.fontFamily;
+                fontSize.value = item.fontSize;
+                textColor.value = item.textColor;
+                bgColor.value = item.bgColor;
+                boldBtn.classList.toggle('active', item.bold);
+                italicBtn.classList.toggle('active', item.italic);
+            } else {
+                imageEditorPanel.classList.remove('hidden');
+                textEditorPanel.classList.add('hidden');
+                imgFitMode.value = item.fitMode;
+                imgRadius.value = item.radius;
+            }
         }
 
-        // 4. Render Canvas (showBoxes = true shows selection guides; false for clean export)
-        function renderCanvas(showBoxes = true) {
-            if (!originalImage) return;
+        // 8. Render Everything on Canvas
+        function renderCanvas(showGuides = true) {
+            if (!baseImage) return;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(originalImage, 0, 0);
+            ctx.drawImage(baseImage, 0, 0);
 
-            textBlocks.forEach((block, index) => {
-                // If edited, cover original text with background mask & draw new text
-                if (block.edited) {
-                    ctx.fillStyle = block.bgColor;
-                    // Slightly expand mask to ensure original pixels are completely covered
-                    ctx.fillRect(block.x - 2, block.y - 2, block.w + 4, block.h + 4);
+            editItems.forEach((item, idx) => {
+                if (item.type === 'text') {
+                    // Background Mask
+                    ctx.fillStyle = item.bgColor;
+                    ctx.fillRect(item.x, item.y, item.w, item.h);
 
-                    const fontStyle = `${block.italic ? 'italic ' : ''}${block.bold ? 'bold ' : ''}${block.fontSize}px ${block.fontFamily}`;
-                    ctx.font = fontStyle;
-                    ctx.fillStyle = block.textColor;
-                    ctx.textBaseline = 'top';
-                    ctx.fillText(block.text, block.x, block.y);
+                    // Draw Text Centered Vertically inside Box
+                    ctx.font = `${item.italic ? 'italic ' : ''}${item.bold ? 'bold ' : ''}${item.fontSize}px ${item.fontFamily}`;
+                    ctx.fillStyle = item.textColor;
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(item.text, item.x + 2, item.y + item.h / 2);
+                } 
+                else if (item.type === 'image' && item.imgObj) {
+                    ctx.save();
+                    // Rounded rectangle clip if radius > 0
+                    roundRectClip(ctx, item.x, item.y, item.w, item.h, item.radius);
+                    
+                    if (item.fitMode === 'stretch') {
+                        ctx.drawImage(item.imgObj, item.x, item.y, item.w, item.h);
+                    } else {
+                        // Object-fit: cover logic
+                        const imgRatio = item.imgObj.width / item.imgObj.height;
+                        const boxRatio = item.w / item.h;
+                        let drawW, drawH, offsetX, offsetY;
+                        if (imgRatio > boxRatio) {
+                            drawH = item.h;
+                            drawW = item.h * imgRatio;
+                            offsetX = item.x - (drawW - item.w) / 2;
+                            offsetY = item.y;
+                        } else {
+                            drawW = item.w;
+                            drawH = item.w / imgRatio;
+                            offsetX = item.x;
+                            offsetY = item.y - (drawH - item.h) / 2;
+                        }
+                        ctx.drawImage(item.imgObj, offsetX, offsetY, drawW, drawH);
+                    }
+                    ctx.restore();
                 }
 
-                // Draw selection boxes in editor mode
-                if (showBoxes) {
-                    ctx.strokeStyle = (index === selectedIndex) ? '#00f2fe' : 'rgba(79, 172, 254, 0.5)';
-                    ctx.lineWidth = (index === selectedIndex) ? 2.5 : 1;
-                    ctx.strokeRect(block.x - 2, block.y - 2, block.w + 4, block.h + 4);
+                // Draw Selection Border in Edit Mode
+                if (showGuides) {
+                    ctx.strokeStyle = (idx === selectedIndex) ? '#00f2fe' : 'rgba(255, 255, 255, 0.7)';
+                    ctx.lineWidth = (idx === selectedIndex) ? 3 : 1.5;
+                    ctx.setLineDash([6, 4]);
+                    ctx.strokeRect(item.x, item.y, item.w, item.h);
+                    ctx.setLineDash([]);
                 }
             });
-        }
 
-        // 5. Handle Canvas Click to Select Text Block
-        canvas.addEventListener('click', (e) => {
-            if (textBlocks.length === 0) return;
-
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            const clickX = (e.clientX - rect.left) * scaleX;
-            const clickY = (e.clientY - rect.top) * scaleY;
-
-            // Find clicked text block
-            const foundIndex = textBlocks.findIndex(b => 
-                clickX >= b.x - 5 && clickX <= b.x + b.w + 5 &&
-                clickY >= b.y - 5 && clickY <= b.y + b.h + 5
-            );
-
-            if (foundIndex !== -1) {
-                selectedIndex = foundIndex;
-                loadBlockToUI(textBlocks[selectedIndex]);
-                renderCanvas(true);
+            // Draw Active Dragging Box
+            if (isDragging && showGuides) {
+                const x = Math.min(startX, currentX);
+                const y = Math.min(startY, currentY);
+                const w = Math.abs(currentX - startX);
+                const h = Math.abs(currentY - startY);
+                ctx.fillStyle = currentMode === 'text' ? 'rgba(79, 172, 254, 0.25)' : 'rgba(0, 242, 254, 0.25)';
+                ctx.fillRect(x, y, w, h);
+                ctx.strokeStyle = '#00f2fe';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x, y, w, h);
             }
-        });
-
-        // 6. Populate Control Panel with Selected Block Properties
-        function loadBlockToUI(block) {
-            editorPanel.style.opacity = "1";
-            editorPanel.style.pointerEvents = "auto";
-
-            textInput.value = block.text;
-            fontFamily.value = block.fontFamily;
-            fontSize.value = block.fontSize;
-            textColor.value = block.textColor;
-            bgColor.value = block.bgColor;
-
-            boldBtn.classList.toggle('active', block.bold);
-            italicBtn.classList.toggle('active', block.italic);
-            textInput.focus();
         }
 
-        // 7. Real-time Updates from UI Controls
-        function updateSelectedBlock() {
-            if (selectedIndex === -1) return;
-            const block = textBlocks[selectedIndex];
-            block.text = textInput.value;
-            block.fontFamily = fontFamily.value;
-            block.fontSize = parseInt(fontSize.value) || 16;
-            block.textColor = textColor.value;
-            block.bgColor = bgColor.value;
-            block.edited = true;
+        function roundRectClip(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+            ctx.clip();
+        }
+
+        // 9. Update Listeners for Text Controls
+        function updateText() {
+            if (selectedIndex === -1 || editItems[selectedIndex].type !== 'text') return;
+            const item = editItems[selectedIndex];
+            item.text = textInput.value;
+            item.fontFamily = fontFamily.value;
+            item.fontSize = parseInt(fontSize.value) || 16;
+            item.textColor = textColor.value;
+            item.bgColor = bgColor.value;
             renderCanvas(true);
         }
 
-        textInput.addEventListener('input', updateSelectedBlock);
-        fontFamily.addEventListener('change', updateSelectedBlock);
-        fontSize.addEventListener('input', updateSelectedBlock);
-        textColor.addEventListener('input', updateSelectedBlock);
-        bgColor.addEventListener('input', updateSelectedBlock);
+        textInput.addEventListener('input', updateText);
+        fontFamily.addEventListener('change', updateText);
+        fontSize.addEventListener('input', updateText);
+        textColor.addEventListener('input', updateText);
+        bgColor.addEventListener('input', updateText);
 
         boldBtn.addEventListener('click', () => {
             if (selectedIndex === -1) return;
-            textBlocks[selectedIndex].bold = !textBlocks[selectedIndex].bold;
+            editItems[selectedIndex].bold = !editItems[selectedIndex].bold;
             boldBtn.classList.toggle('active');
-            updateSelectedBlock();
+            updateText();
         });
 
         italicBtn.addEventListener('click', () => {
             if (selectedIndex === -1) return;
-            textBlocks[selectedIndex].italic = !textBlocks[selectedIndex].italic;
+            editItems[selectedIndex].italic = !editItems[selectedIndex].italic;
             italicBtn.classList.toggle('active');
-            updateSelectedBlock();
+            updateText();
         });
 
-        // 8. Export Clean PNG without bounding boxes
+        // 10. Update Listeners for Sub-Image Replacement
+        subImageInput.addEventListener('change', (e) => {
+            if (selectedIndex === -1 || editItems[selectedIndex].type !== 'image') return;
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    editItems[selectedIndex].imgObj = img;
+                    renderCanvas(true);
+                    statusEl.innerText = "✅ ပုံအသစ် အစားထိုးထည့်သွင်းပြီးပါပြီ။";
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        imgFitMode.addEventListener('change', () => {
+            if (selectedIndex === -1 || editItems[selectedIndex].type !== 'image') return;
+            editItems[selectedIndex].fitMode = imgFitMode.value;
+            renderCanvas(true);
+        });
+
+        imgRadius.addEventListener('input', () => {
+            if (selectedIndex === -1 || editItems[selectedIndex].type !== 'image') return;
+            editItems[selectedIndex].radius = parseInt(imgRadius.value) || 0;
+            renderCanvas(true);
+        });
+
+        // 11. Undo Last Action
+        undoBtn.addEventListener('click', () => {
+            if (editItems.length === 0) return;
+            editItems.pop();
+            selectedIndex = editItems.length - 1;
+            if (selectedIndex >= 0) {
+                openEditorForItem(editItems[selectedIndex]);
+            } else {
+                textEditorPanel.classList.add('hidden');
+                imageEditorPanel.classList.add('hidden');
+                undoBtn.disabled = true;
+            }
+            renderCanvas(true);
+        });
+
+        // 12. Download Clean PNG
         downloadBtn.addEventListener('click', () => {
-            renderCanvas(false); // Remove selection boxes
+            renderCanvas(false); // Hide selection guides
             const link = document.createElement('a');
-            link.download = 'edited-image.png';
+            link.download = 'edited-poster.png';
             link.href = canvas.toDataURL('image/png');
             link.click();
-            renderCanvas(true); // Restore selection boxes
+            renderCanvas(true); // Show guides again
         });
     </script>
 </body>
