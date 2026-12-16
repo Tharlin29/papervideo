@@ -1,0 +1,360 @@
+function renderEnvelopeStage(item, localP, elapsedSec) {
+  const W = canvas.width, H = canvas.height;
+  const targetH = 1220;
+  const scale = targetH / item.cropBounds.h;
+  const targetW = item.cropBounds.w * scale;
+
+  const rTop = parseFloat(topSplit.value) / 100;
+  const rBot = parseFloat(botSplit.value) / 100;
+  const rLeft = parseFloat(leftSplit.value) / 100;
+  const rRight = parseFloat(rightSplit.value) / 100;
+
+  const bodyCenterRatioY = (rTop + rBot) / 2;
+  const baseX = (W - targetW) / 2;
+  const baseY = (H / 2) - (targetH * bodyCenterRatioY) + 80;
+
+  // Timeline inside each envelope:
+  // 0.00 - 0.16 : Title Intro & English Voice reads envelope name
+  // 0.16 - 0.56 : Slow, accurate contour cutting with scissors
+  // 0.56 - 0.70 : Left & Right tabs fold behind
+  // 0.70 - 0.82 : Bottom & Top flaps fold behind
+  // 0.82 - 1.00 : Gold coin drops in + finished showcase
+
+  let cutProg = localP < 0.16 ? 0 : Math.min(1, (localP - 0.16) / 0.40);
+  let tabFold = localP < 0.56 ? 0 : easeInOutCubic(Math.min(1, (localP - 0.56) / 0.12));
+  let botFold = localP < 0.68 ? 0 : easeInOutCubic(Math.min(1, (localP - 0.68) / 0.10));
+  let topFold = localP < 0.78 ? 0 : easeInOutCubic(Math.min(1, (localP - 0.78) / 0.09));
+  let coinProg = localP < 0.87 ? 0 : easeInOutCubic(Math.min(1, (localP - 0.87) / 0.08));
+  let heroScale = localP < 0.92 ? 1 : 1 + easeInOutCubic((localP - 0.92) / 0.08) * 0.07;
+
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(heroScale, heroScale);
+  ctx.translate(-W / 2, -H / 2);
+
+  const sx0 = item.cropBounds.x, sy0 = item.cropBounds.y;
+  const swTotal = item.cropBounds.w, shTotal = item.cropBounds.h;
+
+  const sLeftW = swTotal * rLeft, sCenterW = swTotal * (rRight - rLeft), sRightW = swTotal * (1 - rRight);
+  const sTopH = shTotal * rTop, sMidH = shTotal * (rBot - rTop), sBotH = shTotal * (1 - rBot);
+
+  const dLeftW = targetW * rLeft, dCenterW = targetW * (rRight - rLeft), dRightW = targetW * (1 - rRight);
+  const dTopH = targetH * rTop, dMidH = targetH * (rBot - rTop), dBotH = targetH * (1 - rBot);
+
+  const cx = baseX + dLeftW;
+  const cy = baseY + dTopH;
+
+  function slice(sx, sy, sw, sh, dx, dy, dw, dh) {
+    if (sw > 0 && sh > 0 && dw > 0 && dh > 0) {
+      ctx.drawImage(item.cleanCanvas, sx, sy, sw, sh, dx, dy, dw, dh);
+    }
+  }
+
+  // Left Tab
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(Math.cos(tabFold * Math.PI), 1);
+  if (tabFold > 0.5) ctx.filter = 'brightness(0.85)';
+  slice(sx0, sy0 + sTopH, sLeftW, sMidH, -dLeftW, 0, dLeftW, dMidH);
+  ctx.restore();
+
+  // Right Tab
+  ctx.save(); ctx.translate(cx + dCenterW, cy); ctx.scale(Math.cos(tabFold * Math.PI), 1);
+  if (tabFold > 0.5) ctx.filter = 'brightness(0.85)';
+  slice(sx0 + sLeftW + sCenterW, sy0 + sTopH, sRightW, sMidH, 0, 0, dRightW, dMidH);
+  ctx.restore();
+
+  // Bottom Flap
+  ctx.save(); ctx.translate(cx, cy + dMidH); ctx.scale(1, Math.cos(botFold * Math.PI));
+  if (botFold > 0.5) ctx.filter = 'brightness(0.9)';
+  slice(sx0 + sLeftW, sy0 + sTopH + sMidH, sCenterW, sBotH, 0, 0, dCenterW, dBotH);
+  ctx.restore();
+
+  // Top Flap
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(1, Math.cos(topFold * Math.PI));
+  if (topFold > 0.5) ctx.filter = 'brightness(0.92)';
+  slice(sx0 + sLeftW, sy0, sCenterW, sTopH, 0, -dTopH, dCenterW, dTopH);
+  ctx.restore();
+
+  // Gold Coin
+  if (coinProg > 0) {
+    ctx.save();
+    ctx.translate(cx + dCenterW / 2, cy - 100 + coinProg * 220);
+    const cg = ctx.createRadialGradient(-14, -14, 4, 0, 0, 62);
+    cg.addColorStop(0, '#fef08a'); cg.addColorStop(0.6, '#f59e0b'); cg.addColorStop(1, '#b45309');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 4; ctx.strokeRect(-20, -20, 40, 40);
+    ctx.restore();
+  }
+
+  // Front Goat Body
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 16;
+  slice(sx0 + sLeftW, sy0 + sTopH, sCenterW, sMidH, cx, cy, dCenterW, dMidH);
+  ctx.restore();
+
+  // Precision Contour Cutting
+  if (localP >= 0.16 && cutProg < 1) {
+    const tabAngleOffset = 36;
+    const archCenterX = cx + dCenterW / 2;
+    const pathPts = [
+      { x: cx, y: baseY + targetH },
+      { x: cx + dCenterW, y: baseY + targetH },
+      { x: cx + dCenterW, y: cy + dMidH },
+      { x: baseX + targetW, y: cy + dMidH - tabAngleOffset },
+      { x: baseX + targetW, y: cy + tabAngleOffset },
+      { x: cx + dCenterW, y: cy }
+    ];
+    for (let s = 0; s <= 24; s++) {
+      const th = (s / 24) * Math.PI;
+      pathPts.push({ x: archCenterX + Math.cos(th) * (dCenterW / 2), y: cy - Math.sin(th) * dTopH });
+    }
+    pathPts.push(
+      { x: baseX, y: cy + tabAngleOffset },
+      { x: baseX, y: cy + dMidH - tabAngleOffset },
+      { x: cx, y: cy + dMidH },
+      { x: cx, y: baseY + targetH }
+    );
+
+    let segLens = [], totalLen = 0;
+    for (let i = 0; i < pathPts.length - 1; i++) {
+      const len = Math.hypot(pathPts[i+1].x - pathPts[i].x, pathPts[i+1].y - pathPts[i].y);
+      segLens.push(len); totalLen += len;
+    }
+
+    const curDist = cutProg * totalLen;
+    let acc = 0, sxPos = pathPts[0].x, syPos = pathPts[0].y, sAng = 0;
+
+    ctx.save();
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
+    ctx.beginPath(); ctx.moveTo(pathPts[0].x, pathPts[0].y);
+    for (let i = 0; i < segLens.length; i++) {
+      if (acc + segLens[i] <= curDist) {
+        ctx.lineTo(pathPts[i+1].x, pathPts[i+1].y); acc += segLens[i];
+      } else {
+        const rem = (curDist - acc) / segLens[i];
+        sxPos = pathPts[i].x + (pathPts[i+1].x - pathPts[i].x) * rem;
+        syPos = pathPts[i].y + (pathPts[i+1].y - pathPts[i].y) * rem;
+        sAng = Math.atan2(pathPts[i+1].y - pathPts[i].y, pathPts[i+1].x - pathPts[i].x);
+        ctx.lineTo(sxPos, syPos); break;
+      }
+    }
+    ctx.stroke(); ctx.restore();
+    drawScissors(sxPos, syPos, sAng, elapsedSec * 3.2);
+  }
+  ctx.restore();
+
+  // Envelope English Name Caption Banner at Top
+  drawWrappedTitle(item.name, W / 2, 145, W - 140, 74);
+}
+
+// Final Outro Screen: Full-Color 3D Clay "GBTK STUDIO" Promo
+function renderOutroScene(outroP) {
+  const W = canvas.width, H = canvas.height;
+
+  // Festive radial crimson & gold studio backdrop
+  const grad = ctx.createRadialGradient(W/2, H/2, 80, W/2, H/2, H * 0.75);
+  grad.addColorStop(0, '#dc2626');
+  grad.addColorStop(0.6, '#7f1d1d');
+  grad.addColorStop(1, '#1e1b4b');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Decorative gold border
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(48, 48, W - 96, H - 96);
+
+  // Miniature fan showcase of all uploaded envelopes at top
+  const count = envelopeItems.length;
+  const fanCenterY = 620;
+  envelopeItems.forEach((it, idx) => {
+    const offset = idx - (count - 1) / 2;
+    ctx.save();
+    ctx.translate(W / 2 + offset * 135, fanCenterY + Math.abs(offset) * 18);
+    ctx.rotate(offset * 0.14);
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 24;
+    const b = it.cropBounds;
+    const rLeft = parseFloat(leftSplit.value) / 100;
+    const rRight = parseFloat(rightSplit.value) / 100;
+    const rTop = parseFloat(topSplit.value) / 100;
+    const rBot = parseFloat(botSplit.value) / 100;
+    ctx.drawImage(
+      it.cleanCanvas,
+      b.x + b.w * rLeft, b.y + b.h * rTop, b.w * (rRight - rLeft), b.h * (rBot - rTop),
+      -115, -180, 230, 360
+    );
+    ctx.restore();
+  });
+
+  // Full-Color 3D Clay Matte Vinyl Palette
+  const clayPalette = [
+    { fill: '#ef4444', shadow: '#7f1d1d' }, // Cherry Red
+    { fill: '#f59e0b', shadow: '#78350f' }, // Warm Gold
+    { fill: '#10b981', shadow: '#064e3b' }, // Jade Green
+    { fill: '#3b82f6', shadow: '#1e3a8a' }, // Sky Blue
+    { fill: '#ec4899', shadow: '#831843' }, // Blossom Pink
+    { fill: '#8b5cf6', shadow: '#4c1d95' }  // Royal Violet
+  ];
+
+  const bounce = Math.min(1, outroP * 2.5);
+  const scalePop = 0.85 + easeInOutCubic(bounce) * 0.15;
+
+  ctx.save();
+  ctx.translate(W / 2, 1080);
+  ctx.scale(scalePop, scalePop);
+  draw3DClayText('GBTK STUDIO', 0, 0, 108, clayPalette);
+  ctx.restore();
+
+  // Subtitle & Purchase Callout
+  ctx.save();
+  ctx.fillStyle = '#fef08a';
+  ctx.font = '800 44px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(outroSub.value || 'Available Now at GBTK STUDIO', W / 2, 1230);
+
+  // Pill CTA Button
+  ctx.fillStyle = '#f59e0b';
+  ctx.beginPath();
+  ctx.roundRect(W / 2 - 340, 1310, 680, 96, 48);
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#450a0a';
+  ctx.font = '900 40px system-ui, sans-serif';
+  ctx.fillText('🛒 Shop Printable DIY Set Now!', W / 2, 1368);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.font = '600 30px system-ui, sans-serif';
+  ctx.fillText('GBTK STUDIO မှာ ဝယ်ယူရရှိနိုင်ပါပြီ 🧧✨', W / 2, 1480);
+  ctx.restore();
+}
+
+function renderMasterTimeline(elapsedSec) {
+  const count = envelopeItems.length;
+  const itemDur = parseFloat(perItemSec.value);
+  const outroDur = 4.5;
+  const totalDur = count * itemDur + outroDur;
+  const p = Math.min(1, elapsedSec / totalDur);
+
+  timeLabel.textContent = elapsedSec.toFixed(1) + 's / ' + totalDur.toFixed(1) + 's';
+  progressBar.style.width = (p * 100) + '%';
+
+  if (elapsedSec < count * itemDur) {
+    const idx = Math.floor(elapsedSec / itemDur);
+    const localP = (elapsedSec - idx * itemDur) / itemDur;
+    const item = envelopeItems[idx];
+
+    // Speak English name once at start of each envelope
+    if (idx !== lastSpokenIndex) {
+      lastSpokenIndex = idx;
+      speakEnglish(item.name);
+    }
+
+    stepLabel.textContent = `🧧 (${idx + 1}/${count}) ${item.name}`;
+    drawBackground(bgTheme.value);
+    renderEnvelopeStage(item, localP, elapsedSec);
+
+    // Bottom progress indicator dots
+    const W = canvas.width, H = canvas.height;
+    for (let d = 0; d < count; d++) {
+      ctx.fillStyle = d === idx ? '#fbbf24' : 'rgba(255,255,255,0.3)';
+      ctx.beginPath();
+      ctx.arc(W / 2 + (d - (count - 1) / 2) * 36, H - 75, d === idx ? 11 : 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    if (!outroSpoken) {
+      outroSpoken = true;
+      speakEnglish('Get the complete printable set now at G B T K Studio!');
+    }
+    const outroP = Math.min(1, (elapsedSec - count * itemDur) / outroDur);
+    stepLabel.textContent = '✨ GBTK STUDIO 3D Clay Outro ပြသနေသည်...';
+    renderOutroScene(outroP);
+  }
+}
+
+function restartAnimation() {
+  if (!envelopeItems.length) return;
+  if (animId) cancelAnimationFrame(animId);
+  lastSpokenIndex = -1;
+  outroSpoken = false;
+  startTime = performance.now();
+
+  const totalDur = envelopeItems.length * parseFloat(perItemSec.value) + 4.5;
+
+  function loop(now) {
+    const elapsed = (now - startTime) / 1000;
+    renderMasterTimeline(elapsed);
+    if (elapsed < totalDur) {
+      animId = requestAnimationFrame(loop);
+    } else if (isRecording) {
+      stopRecording();
+    }
+  }
+  animId = requestAnimationFrame(loop);
+}
+
+btnReplay.addEventListener('click', () => {
+  if (!isRecording && envelopeItems.length) restartAnimation();
+});
+
+btnExport.addEventListener('click', () => {
+  if (!envelopeItems.length || isRecording) return;
+
+  const stream = canvas.captureStream(30);
+  const mimeTypes = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'];
+  const supportedType = mimeTypes.find(t => MediaRecorder.isTypeSupported(t)) || '';
+
+  try {
+    mediaRecorder = supportedType ? new MediaRecorder(stream, { mimeType: supportedType, videoBitsPerSecond: 6000000 }) : new MediaRecorder(stream);
+  } catch (err) {
+    alert('Chrome Browser ဖြင့် ဖွင့်သုံးပေးပါ။');
+    return;
+  }
+
+  recordedChunks = [];
+  isRecording = true;
+  btnExport.disabled = true;
+  btnReplay.disabled = true;
+  btnExport.textContent = '⏳ 5-Pack Video ထုတ်နေပါသည်...';
+
+  mediaRecorder.ondataavailable = e => {
+    if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+  };
+
+  mediaRecorder.onstop = () => {
+    const isMp4 = supportedType.includes('mp4');
+    const blob = new Blob(recordedChunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `GBTK-STUDIO-5Pack-Hongbao.${isMp4 ? 'mp4' : 'webm'}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    isRecording = false;
+    btnExport.disabled = false;
+    btnReplay.disabled = false;
+    btnExport.textContent = '🎬 5-Pack HD Video ထုတ်မည် (Download)';
+    stepLabel.textContent = '✅ 5-Pack Video Download ပြီးစီးပါပြီ!';
+  };
+
+  mediaRecorder.start();
+  restartAnimation();
+});
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    setTimeout(() => mediaRecorder.stop(), 350);
+  }
+}
+
+drawBackground('wood');
+</script>
+</body>
+</html>
